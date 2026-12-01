@@ -27,6 +27,7 @@ from howto import howto_html, io_lines
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "content_src"))
 sys.path.insert(0, os.path.join(ROOT, "runner"))
+import patterns  # noqa: E402  (content_src/patterns.py)
 OUT = os.path.join(ROOT, "docs", "content")
 PG = os.environ.get("KATA_PG", "host=/tmp port=5433 user=postgres dbname=postgres")
 
@@ -393,6 +394,8 @@ def build_task(t):
         doc["wrapper"] = t["wrapper"]
     if t["project"]:
         doc["project"] = t["project"]
+    primary, secondary = patterns.TASK_PATTERNS[t["id"]]
+    doc["patterns"] = {"primary": primary, "secondary": list(secondary)}
     doc["howto"] = howto_html(t, tests)
     doc.update(files=files, visible=vis, hidden_n=len(hid), hidden=b64(hid), solution=b64(t["solution"]))
     if t["simple"]:
@@ -410,10 +413,52 @@ def build_task(t):
         info += f"  (sortie vide aux tests {empty})"
     print(info + ("  !! " + " ; ".join(problems) if problems else "  ok"))
     return {"id": t["id"], "name": t["name"], "lang": t["lang"], "tags": t["tags"], "minutes": t["minutes"],
-            "source": t["source"], "tests": len(tests)}, problems
+            "source": t["source"], "tests": len(tests),
+            "patterns": doc["patterns"]}, problems
+
+
+def build_metadata():
+    """Régénère uniquement les métadonnées de patterns (sans Spark ni PostgreSQL).
+
+    Lit les tâches déjà construites dans docs/content/tasks/, ajoute (ou met à
+    jour) la clé "patterns", puis réécrit tasks_index.json et catalog.json.
+    Aucun énoncé, test, solution ou identifiant n'est modifié.
+    """
+    os.makedirs(os.path.join(OUT, "tasks"), exist_ok=True)
+    index_path = os.path.join(OUT, "tasks_index.json")
+    if not os.path.exists(index_path):
+        raise SystemExit("docs/content/tasks_index.json est absent : lance d'abord le build complet.")
+    index = {x["id"]: x for x in json.load(open(index_path, encoding="utf-8"))}
+    errors = patterns.validate(index)
+    if errors:
+        raise SystemExit("catalogue de patterns incohérent :\n" + "\n".join(errors))
+    patched = 0
+    for tid in sorted(index):
+        primary, secondary = patterns.TASK_PATTERNS[tid]
+        meta = {"primary": primary, "secondary": list(secondary)}
+        index[tid]["patterns"] = meta
+        path = os.path.join(OUT, "tasks", tid + ".json")
+        if not os.path.exists(path):
+            raise SystemExit(f"tâche construite absente : {path}")
+        doc = json.load(open(path, encoding="utf-8"))
+        if doc.get("patterns") != meta:
+            doc["patterns"] = meta
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh, ensure_ascii=False, separators=(",", ":"))
+            patched += 1
+    with open(index_path, "w", encoding="utf-8") as fh:
+        json.dump(sorted(index.values(), key=lambda x: x["id"]), fh, ensure_ascii=False, indent=0)
+    import course
+
+    course.write(OUT, index)
+    print(f"métadonnées de patterns écrites : {len(index)} tasks, {patched} fichier(s) task mis à jour, "
+          f"{len(patterns.PATTERNS)} fiches.")
 
 
 def main():
+    if "--metadata-only" in sys.argv:
+        build_metadata()
+        return
     os.makedirs(os.path.join(OUT, "tasks"), exist_ok=True)
     only = set(sys.argv[1:])
     tdir = os.path.join(ROOT, "content_src", "tasks")

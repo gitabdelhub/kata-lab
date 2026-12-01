@@ -10,7 +10,13 @@
 ],
 "minutes": 12,
 "source": "exercism/problem-specifications (MIT) · matching-brackets",
-"tests": 26
+"tests": 26,
+"patterns": {
+"primary": "p_stack",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "bp02",
@@ -23,7 +29,11 @@
 ],
 "minutes": 12,
 "source": "exercism/problem-specifications (MIT) · run-length-encoding",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_string_scan",
+"secondary": []
+}
 },
 {
 "id": "bp03",
@@ -36,7 +46,11 @@
 ],
 "minutes": 15,
 "source": "exercism/problem-specifications (MIT) · transpose",
-"tests": 17
+"tests": 17,
+"patterns": {
+"primary": "p_matrix",
+"secondary": []
+}
 },
 {
 "id": "bp04",
@@ -50,7 +64,13 @@
 ],
 "minutes": 15,
 "source": "exercism/problem-specifications (MIT) · crypto-square",
-"tests": 13
+"tests": 13,
+"patterns": {
+"primary": "p_matrix",
+"secondary": [
+"p_string_scan"
+]
+}
 },
 {
 "id": "bp05",
@@ -63,7 +83,11 @@
 ],
 "minutes": 15,
 "source": "exercism/problem-specifications (MIT) · flower-field",
-"tests": 18
+"tests": 18,
+"patterns": {
+"primary": "p_matrix",
+"secondary": []
+}
 },
 {
 "id": "bp06",
@@ -76,7 +100,13 @@
 ],
 "minutes": 15,
 "source": "exercism/problem-specifications (MIT) · spiral-matrix",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "p_matrix",
+"secondary": [
+"p_simulation"
+]
+}
 },
 {
 "id": "bp07",
@@ -89,7 +119,13 @@
 ],
 "minutes": 20,
 "source": "exercism/problem-specifications (MIT) · tournament",
-"tests": 17
+"tests": 17,
+"patterns": {
+"primary": "p_sorting",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "bp08",
@@ -102,7 +138,11 @@
 ],
 "minutes": 8,
 "source": "exercism/problem-specifications (MIT) · etl",
-"tests": 7
+"tests": 7,
+"patterns": {
+"primary": "p_hash_map",
+"secondary": []
+}
 },
 {
 "id": "bp09",
@@ -116,7 +156,14 @@
 ],
 "minutes": 20,
 "source": "exercism/problem-specifications (MIT) · grep",
-"tests": 30
+"tests": 30,
+"patterns": {
+"primary": "p_parsing",
+"secondary": [
+"p_array_scan",
+"p_string_scan"
+]
+}
 },
 {
 "id": "bp10",
@@ -129,7 +176,13 @@
 ],
 "minutes": 20,
 "source": "exercism/problem-specifications (MIT) · rail-fence-cipher",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_sorting",
+"secondary": [
+"p_matrix"
+]
+}
 },
 {
 "id": "bs01",
@@ -142,7 +195,14 @@
 ],
 "minutes": 15,
 "source": "shawlu95/Beyond-LeetCode-SQL (MIT) · Advertiser Status",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "sql_joins",
+"secondary": [
+"sql_case_when",
+"sql_null_handling"
+]
+}
 },
 {
 "id": "bs02",
@@ -156,7 +216,14 @@
 ],
 "minutes": 15,
 "source": "shawlu95/Beyond-LeetCode-SQL (MIT) · Listening History",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "sql_joins",
+"secondary": [
+"sql_aggregation",
+"sql_null_handling"
+]
+}
 },
 {
 "id": "bs03",
@@ -169,7 +236,14 @@
 ],
 "minutes": 12,
 "source": "shawlu95/Beyond-LeetCode-SQL (MIT) · Monthly Active User",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "sql_aggregation",
+"secondary": [
+"sql_joins",
+"sql_date_functions"
+]
+}
 },
 {
 "id": "bs04",
@@ -183,7 +257,14 @@
 ],
 "minutes": 15,
 "source": "shawlu95/Beyond-LeetCode-SQL (MIT) · Pivoting Numeric Data",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "sql_pivot",
+"secondary": [
+"sql_conditional_aggregation",
+"sql_null_handling"
+]
+}
 },
 {
 "id": "bs05",
@@ -197,7 +278,14 @@
 ],
 "minutes": 12,
 "source": "shawlu95/Beyond-LeetCode-SQL (MIT) · Group by Bins",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "sql_case_when",
+"secondary": [
+"sql_joins",
+"sql_null_handling"
+]
+}
 },
 {
 "id": "bs06",
@@ -210,7 +298,14 @@
 ],
 "minutes": 15,
 "source": "shawlu95/Beyond-LeetCode-SQL (MIT) · Consecutive Active Users",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "sql_gaps_islands",
+"secondary": [
+"sql_window_rank",
+"sql_date_functions"
+]
+}
 },
 {
 "id": "bs07",
@@ -224,7 +319,13 @@
 ],
 "minutes": 15,
 "source": "shawlu95/Beyond-LeetCode-SQL (MIT) · Invalid Search",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "sql_conditional_aggregation",
+"secondary": [
+"sql_null_handling"
+]
+}
 },
 {
 "id": "bs08",
@@ -237,7 +338,14 @@
 ],
 "minutes": 15,
 "source": "shawlu95/Beyond-LeetCode-SQL (MIT) · Text Confirmation",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "sql_anti_join",
+"secondary": [
+"sql_date_functions",
+"sql_joins"
+]
+}
 },
 {
 "id": "bs09",
@@ -251,7 +359,14 @@
 ],
 "minutes": 18,
 "source": "shawlu95/Beyond-LeetCode-SQL (MIT) · Trips and Users (LeetCode 262)",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "sql_joins",
+"secondary": [
+"sql_conditional_aggregation",
+"sql_null_handling"
+]
+}
 },
 {
 "id": "bs10",
@@ -264,7 +379,13 @@
 ],
 "minutes": 18,
 "source": "shawlu95/Beyond-LeetCode-SQL (MIT) · Human Traffic of Stadium (LeetCode 601)",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_gaps_islands",
+"secondary": [
+"sql_window_functions"
+]
+}
 },
 {
 "id": "d01",
@@ -277,7 +398,11 @@
 ],
 "minutes": 10,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_hash_map",
+"secondary": []
+}
 },
 {
 "id": "d02",
@@ -291,7 +416,13 @@
 ],
 "minutes": 12,
 "source": "Kata Lab",
-"tests": 13
+"tests": 13,
+"patterns": {
+"primary": "p_hash_map",
+"secondary": [
+"p_two_sum"
+]
+}
 },
 {
 "id": "d03",
@@ -305,7 +436,13 @@
 ],
 "minutes": 10,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_two_pointers",
+"secondary": [
+"p_array_scan"
+]
+}
 },
 {
 "id": "d04",
@@ -319,7 +456,13 @@
 ],
 "minutes": 10,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_two_pointers",
+"secondary": [
+"p_string_scan"
+]
+}
 },
 {
 "id": "d05",
@@ -333,7 +476,11 @@
 ],
 "minutes": 10,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_sliding_window",
+"secondary": []
+}
 },
 {
 "id": "d06",
@@ -347,7 +494,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_sliding_window",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "d07",
@@ -361,7 +514,14 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_monotonic_stack",
+"secondary": [
+"p_stack",
+"p_array_scan"
+]
+}
 },
 {
 "id": "d08",
@@ -375,7 +535,11 @@
 ],
 "minutes": 12,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_stack",
+"secondary": []
+}
 },
 {
 "id": "d09",
@@ -389,7 +553,11 @@
 ],
 "minutes": 10,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_binary_search",
+"secondary": []
+}
 },
 {
 "id": "d10",
@@ -402,7 +570,13 @@
 ],
 "minutes": 18,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_binary_search",
+"secondary": [
+"p_greedy"
+]
+}
 },
 {
 "id": "d11",
@@ -416,7 +590,13 @@
 ],
 "minutes": 12,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_intervals",
+"secondary": [
+"p_sorting"
+]
+}
 },
 {
 "id": "d12",
@@ -430,7 +610,14 @@
 ],
 "minutes": 12,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_heap",
+"secondary": [
+"p_hash_map",
+"p_sorting"
+]
+}
 },
 {
 "id": "d13",
@@ -444,7 +631,14 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "p_backtracking",
+"secondary": [
+"p_array_scan",
+"p_dfs"
+]
+}
 },
 {
 "id": "d14",
@@ -458,7 +652,14 @@
 ],
 "minutes": 18,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_backtracking",
+"secondary": [
+"p_sorting",
+"p_array_scan"
+]
+}
 },
 {
 "id": "d15",
@@ -472,7 +673,13 @@
 ],
 "minutes": 12,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "p_linked_list",
+"secondary": [
+"p_two_pointers"
+]
+}
 },
 {
 "id": "d16",
@@ -486,7 +693,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "p_linked_list",
+"secondary": [
+"p_two_pointers"
+]
+}
 },
 {
 "id": "d17",
@@ -500,7 +713,13 @@
 ],
 "minutes": 10,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "p_tree_traversal",
+"secondary": [
+"p_dfs"
+]
+}
 },
 {
 "id": "d18",
@@ -514,7 +733,11 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_tree_traversal",
+"secondary": []
+}
 },
 {
 "id": "d19",
@@ -528,7 +751,11 @@
 ],
 "minutes": 12,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_heap",
+"secondary": []
+}
 },
 {
 "id": "d20",
@@ -542,7 +769,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_heap",
+"secondary": [
+"p_greedy"
+]
+}
 },
 {
 "id": "d21",
@@ -556,7 +789,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_bfs",
+"secondary": [
+"p_matrix"
+]
+}
 },
 {
 "id": "d22",
@@ -570,7 +809,11 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_union_find",
+"secondary": []
+}
 },
 {
 "id": "d23",
@@ -584,7 +827,11 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_dynamic_programming",
+"secondary": []
+}
 },
 {
 "id": "d24",
@@ -598,7 +845,11 @@
 ],
 "minutes": 18,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_dynamic_programming",
+"secondary": []
+}
 },
 {
 "id": "d25",
@@ -612,7 +863,11 @@
 ],
 "minutes": 12,
 "source": "Kata Lab",
-"tests": 14
+"tests": 14,
+"patterns": {
+"primary": "p_greedy",
+"secondary": []
+}
 },
 {
 "id": "d26",
@@ -626,7 +881,14 @@
 ],
 "minutes": 18,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "p_trie",
+"secondary": [
+"p_hash_map",
+"p_design"
+]
+}
 },
 {
 "id": "e00t1",
@@ -640,7 +902,15 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_conditional_aggregation",
+"secondary": [
+"spark_groupby",
+"spark_date_functions",
+"spark_null_handling"
+]
+}
 },
 {
 "id": "e00t2",
@@ -654,7 +924,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "sql_cohort_analysis",
+"secondary": [
+"sql_window_offset"
+]
+}
 },
 {
 "id": "e01t1",
@@ -669,7 +945,15 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_file_reading",
+"secondary": [
+"spark_dedup",
+"spark_cleaning_try_cast",
+"spark_window_functions"
+]
+}
 },
 {
 "id": "e01t2",
@@ -684,7 +968,14 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_joins",
+"secondary": [
+"spark_conditional_aggregation",
+"spark_null_handling"
+]
+}
 },
 {
 "id": "e01t3",
@@ -698,7 +989,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_window_offset",
+"secondary": [
+"sql_null_handling"
+]
+}
 },
 {
 "id": "e01t4",
@@ -712,7 +1009,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_hash_map",
+"secondary": [
+"p_math"
+]
+}
 },
 {
 "id": "e02t1",
@@ -726,7 +1029,15 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_union",
+"secondary": [
+"spark_file_reading",
+"spark_cleaning_try_cast",
+"spark_joins"
+]
+}
 },
 {
 "id": "e02t2",
@@ -740,7 +1051,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_array_functions",
+"secondary": [
+"spark_explode"
+]
+}
 },
 {
 "id": "e02t3",
@@ -754,7 +1071,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_gaps_islands",
+"secondary": [
+"sql_window_rank"
+]
+}
 },
 {
 "id": "e02t4",
@@ -768,7 +1091,13 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_simulation",
+"secondary": [
+"p_queue"
+]
+}
 },
 {
 "id": "e03t1",
@@ -783,7 +1112,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_dedup_lag",
+"secondary": [
+"spark_schema",
+"spark_conditional_aggregation"
+]
+}
 },
 {
 "id": "e03t2",
@@ -798,7 +1134,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_offset",
+"secondary": [
+"spark_window_functions",
+"spark_groupby"
+]
+}
 },
 {
 "id": "e03t3",
@@ -813,7 +1156,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_window_rank",
+"secondary": [
+"sql_joins",
+"sql_null_handling"
+]
+}
 },
 {
 "id": "e03t4",
@@ -827,7 +1177,13 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_heap",
+"secondary": [
+"p_simulation"
+]
+}
 },
 {
 "id": "e04t1",
@@ -841,7 +1197,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_data_cleaning",
+"secondary": [
+"spark_pivot",
+"spark_string_functions"
+]
+}
 },
 {
 "id": "e04t2",
@@ -855,7 +1218,13 @@
 ],
 "minutes": 18,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_rank",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "e04t3",
@@ -870,7 +1239,14 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_cohort_analysis",
+"secondary": [
+"sql_conditional_aggregation",
+"sql_date_functions"
+]
+}
 },
 {
 "id": "e04t4",
@@ -884,7 +1260,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_intervals",
+"secondary": [
+"p_sorting"
+]
+}
 },
 {
 "id": "e05t1",
@@ -898,7 +1280,15 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_data_cleaning",
+"secondary": [
+"spark_file_reading",
+"spark_type_casting",
+"spark_string_functions"
+]
+}
 },
 {
 "id": "e05t2",
@@ -912,7 +1302,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_joins",
+"secondary": [
+"spark_string_functions",
+"spark_null_handling"
+]
+}
 },
 {
 "id": "e05t3",
@@ -926,7 +1323,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_running_total",
+"secondary": [
+"sql_window_rank"
+]
+}
 },
 {
 "id": "e05t4",
@@ -940,7 +1343,13 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_sliding_window",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "e06t1",
@@ -954,7 +1363,15 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_string_functions",
+"secondary": [
+"spark_file_reading",
+"spark_date_functions",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "e06t2",
@@ -968,7 +1385,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_aggregations",
+"secondary": [
+"spark_joins",
+"spark_conditional_aggregation"
+]
+}
 },
 {
 "id": "e06t3",
@@ -982,7 +1406,14 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_percentile",
+"secondary": [
+"sql_conditional_aggregation",
+"sql_aggregation"
+]
+}
 },
 {
 "id": "e06t4",
@@ -996,7 +1427,13 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_design",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "e07t1",
@@ -1010,7 +1447,14 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_data_cleaning",
+"secondary": [
+"spark_file_reading",
+"spark_string_functions"
+]
+}
 },
 {
 "id": "e07t2",
@@ -1024,7 +1468,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_offset",
+"secondary": [
+"spark_window_functions",
+"spark_dedup"
+]
+}
 },
 {
 "id": "e07t3",
@@ -1038,7 +1489,14 @@
 ],
 "minutes": 18,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_interval_join",
+"secondary": [
+"sql_case_when",
+"sql_joins"
+]
+}
 },
 {
 "id": "e07t4",
@@ -1052,7 +1510,13 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_matrix",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "e08t1",
@@ -1066,7 +1530,14 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_explode",
+"secondary": [
+"spark_schema",
+"spark_null_handling"
+]
+}
 },
 {
 "id": "e08t2",
@@ -1080,7 +1551,13 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_offset",
+"secondary": [
+"spark_window_functions"
+]
+}
 },
 {
 "id": "e08t3",
@@ -1094,7 +1571,14 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_self_join",
+"secondary": [
+"sql_aggregation",
+"sql_dedup"
+]
+}
 },
 {
 "id": "e08t4",
@@ -1108,7 +1592,13 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_topological_sort",
+"secondary": [
+"p_heap"
+]
+}
 },
 {
 "id": "e09t1",
@@ -1122,7 +1612,15 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_data_cleaning",
+"secondary": [
+"spark_string_functions",
+"spark_date_functions",
+"spark_conditional_aggregation"
+]
+}
 },
 {
 "id": "e09t2",
@@ -1136,7 +1634,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_self_join",
+"secondary": [
+"spark_joins"
+]
+}
 },
 {
 "id": "e09t3",
@@ -1150,7 +1654,14 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_window_rank",
+"secondary": [
+"sql_conditional_aggregation",
+"sql_aggregation"
+]
+}
 },
 {
 "id": "e09t4",
@@ -1164,7 +1675,11 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_bfs",
+"secondary": []
+}
 },
 {
 "id": "e10t1",
@@ -1173,7 +1688,15 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°2, question 1",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_joins",
+"secondary": [
+"spark_window_dedup_lag",
+"spark_dedup",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "e10t2",
@@ -1182,7 +1705,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°2, question 2",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_explode",
+"secondary": [
+"spark_schema",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "e10t3",
@@ -1191,7 +1721,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°2, question 3",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "sql_joins",
+"secondary": [
+"sql_aggregation",
+"sql_null_handling"
+]
+}
 },
 {
 "id": "e10t4",
@@ -1200,7 +1737,13 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°2, question 4",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "p_parsing",
+"secondary": [
+"p_design"
+]
+}
 },
 {
 "id": "e11t1",
@@ -1209,7 +1752,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°3, question 1",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_window_dedup_lag",
+"secondary": [
+"spark_window_offset",
+"spark_conditional_aggregation"
+]
+}
 },
 {
 "id": "e11t2",
@@ -1218,7 +1768,13 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°3, question 2",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_conditional_aggregation",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "e11t3",
@@ -1227,7 +1783,13 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°3, question 3",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "sql_gaps_islands",
+"secondary": [
+"sql_window_rank"
+]
+}
 },
 {
 "id": "e11t4",
@@ -1236,7 +1798,13 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°3, question 4",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "p_design",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "e12t1",
@@ -1245,7 +1813,11 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°4, question 1",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_window_functions",
+"secondary": []
+}
 },
 {
 "id": "e12t2",
@@ -1254,7 +1826,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°4, question 2",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_data_cleaning",
+"secondary": [
+"spark_groupby",
+"spark_null_handling"
+]
+}
 },
 {
 "id": "e12t3",
@@ -1263,7 +1842,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°4, question 3",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "sql_running_total",
+"secondary": [
+"sql_calendar_series",
+"sql_window_offset"
+]
+}
 },
 {
 "id": "e12t4",
@@ -1272,7 +1858,11 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°4, question 4",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "p_parsing",
+"secondary": []
+}
 },
 {
 "id": "e13t1",
@@ -1281,7 +1871,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°5, question 1",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_union",
+"secondary": [
+"spark_window_dedup_lag",
+"spark_data_cleaning"
+]
+}
 },
 {
 "id": "e13t2",
@@ -1290,7 +1887,13 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°5, question 2",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_window_rank",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "e13t3",
@@ -1299,7 +1902,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°5, question 3",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "sql_anti_join",
+"secondary": [
+"sql_aggregation",
+"sql_date_functions"
+]
+}
 },
 {
 "id": "e13t4",
@@ -1308,7 +1918,13 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°5, question 4",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "p_design",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "e14t1",
@@ -1317,7 +1933,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°6, question 1",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_type_casting",
+"secondary": [
+"spark_data_cleaning",
+"spark_cleaning_try_cast"
+]
+}
 },
 {
 "id": "e14t2",
@@ -1326,7 +1949,13 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°6, question 2",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_array_functions",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "e14t3",
@@ -1335,7 +1964,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°6, question 3",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "sql_calendar_series",
+"secondary": [
+"sql_joins",
+"sql_aggregation"
+]
+}
 },
 {
 "id": "e14t4",
@@ -1344,7 +1980,13 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°6, question 4",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "p_parsing",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "e15t1",
@@ -1353,7 +1995,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°7, question 1",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_broadcast_join",
+"secondary": [
+"spark_data_cleaning",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "e15t2",
@@ -1362,7 +2011,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°7, question 2",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_joins",
+"secondary": [
+"spark_null_handling",
+"spark_dataframe_transformations"
+]
+}
 },
 {
 "id": "e15t3",
@@ -1371,7 +2027,14 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°7, question 3",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "sql_cohort_analysis",
+"secondary": [
+"sql_conditional_aggregation",
+"sql_date_functions"
+]
+}
 },
 {
 "id": "e15t4",
@@ -1380,7 +2043,11 @@
 "tags": [],
 "minutes": 22,
 "source": "Examen d'entraînement d'octobre n°7, question 4",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "p_parsing",
+"secondary": []
+}
 },
 {
 "id": "e16t1",
@@ -1394,7 +2061,15 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_partitioning",
+"secondary": [
+"spark_cleaning_try_cast",
+"spark_file_reading",
+"spark_union"
+]
+}
 },
 {
 "id": "e16t2",
@@ -1408,7 +2083,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_functions",
+"secondary": [
+"spark_window_rank"
+]
+}
 },
 {
 "id": "e16t3",
@@ -1422,7 +2103,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_window_offset",
+"secondary": [
+"sql_percentile"
+]
+}
 },
 {
 "id": "e16t4",
@@ -1436,7 +2123,11 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_heap",
+"secondary": []
+}
 },
 {
 "id": "e17t1",
@@ -1450,7 +2141,15 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_file_reading",
+"secondary": [
+"spark_schema",
+"spark_explode",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "e17t2",
@@ -1464,7 +2163,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_offset",
+"secondary": [
+"spark_window_functions"
+]
+}
 },
 {
 "id": "e17t3",
@@ -1478,7 +2183,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_running_total",
+"secondary": [
+"sql_gaps_islands"
+]
+}
 },
 {
 "id": "e17t4",
@@ -1492,7 +2203,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_sliding_window",
+"secondary": [
+"p_queue",
+"p_design"
+]
+}
 },
 {
 "id": "e18t1",
@@ -1506,7 +2224,15 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_file_reading",
+"secondary": [
+"spark_cleaning_try_cast",
+"spark_dedup",
+"spark_data_cleaning"
+]
+}
 },
 {
 "id": "e18t2",
@@ -1520,7 +2246,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_functions",
+"secondary": [
+"spark_window_dedup_lag"
+]
+}
 },
 {
 "id": "e18t3",
@@ -1534,7 +2266,14 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "sql_calendar_series",
+"secondary": [
+"sql_window_offset",
+"sql_running_total"
+]
+}
 },
 {
 "id": "e18t4",
@@ -1548,7 +2287,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_intervals",
+"secondary": [
+"p_heap"
+]
+}
 },
 {
 "id": "f10t1",
@@ -1562,7 +2307,14 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_dataframe_transformations",
+"secondary": [
+"spark_aggregations",
+"spark_dedup"
+]
+}
 },
 {
 "id": "f10t2",
@@ -1576,7 +2328,13 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_date_functions",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "f11t1",
@@ -1590,7 +2348,15 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_file_reading",
+"secondary": [
+"spark_cleaning_try_cast",
+"spark_window_dedup_lag",
+"spark_conditional_aggregation"
+]
+}
 },
 {
 "id": "f11t2",
@@ -1604,7 +2370,14 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_functions",
+"secondary": [
+"spark_joins",
+"spark_window_rank"
+]
+}
 },
 {
 "id": "f12t1",
@@ -1618,7 +2391,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_data_cleaning",
+"secondary": [
+"spark_file_reading",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "f12t2",
@@ -1632,7 +2412,14 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_self_join",
+"secondary": [
+"spark_window_rank",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "f13t1",
@@ -1646,7 +2433,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_union",
+"secondary": [
+"spark_data_cleaning",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "f13t2",
@@ -1660,7 +2454,15 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_joins_anti",
+"secondary": [
+"spark_window_dedup_lag",
+"spark_aggregations",
+"spark_dedup"
+]
+}
 },
 {
 "id": "f14t1",
@@ -1674,7 +2476,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_data_cleaning",
+"secondary": [
+"spark_dedup",
+"spark_union"
+]
+}
 },
 {
 "id": "f14t2",
@@ -1688,7 +2497,15 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_calendar_grid",
+"secondary": [
+"spark_window_offset",
+"spark_window_dedup_lag",
+"spark_conditional_aggregation"
+]
+}
 },
 {
 "id": "f15t1",
@@ -1703,7 +2520,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_string_functions",
+"secondary": [
+"spark_data_cleaning",
+"spark_file_reading"
+]
+}
 },
 {
 "id": "f15t2",
@@ -1717,7 +2541,14 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_offset",
+"secondary": [
+"spark_window_functions",
+"spark_date_functions"
+]
+}
 },
 {
 "id": "f16t1",
@@ -1731,7 +2562,15 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_partitioning",
+"secondary": [
+"spark_file_reading",
+"spark_dedup",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "f16t2",
@@ -1745,7 +2584,14 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_functions",
+"secondary": [
+"spark_calendar_grid",
+"spark_window_rank"
+]
+}
 },
 {
 "id": "f17t1",
@@ -1759,7 +2605,15 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_offset",
+"secondary": [
+"spark_window_dedup_lag",
+"spark_file_reading",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "f17t2",
@@ -1773,7 +2627,14 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_functions",
+"secondary": [
+"spark_union",
+"spark_window_rank"
+]
+}
 },
 {
 "id": "f18t1",
@@ -1787,7 +2648,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_file_reading",
+"secondary": [
+"spark_data_cleaning",
+"spark_conditional_aggregation"
+]
+}
 },
 {
 "id": "f18t2",
@@ -1801,7 +2669,15 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_calendar_grid",
+"secondary": [
+"spark_joins_anti",
+"spark_date_functions",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "g01",
@@ -1815,7 +2691,11 @@
 ],
 "minutes": 12,
 "source": "Question rapportée du test BCG (fastprep.io), réécrite et testée par Kata Lab",
-"tests": 13
+"tests": 13,
+"patterns": {
+"primary": "p_string_scan",
+"secondary": []
+}
 },
 {
 "id": "g02",
@@ -1829,7 +2709,11 @@
 ],
 "minutes": 10,
 "source": "Question rapportée du test BCG (fastprep.io), réécrite et testée par Kata Lab",
-"tests": 13
+"tests": 13,
+"patterns": {
+"primary": "p_array_scan",
+"secondary": []
+}
 },
 {
 "id": "g03",
@@ -1844,7 +2728,13 @@
 ],
 "minutes": 20,
 "source": "Question rapportée du test BCG (fastprep.io), réécrite et testée par Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "p_hash_map",
+"secondary": [
+"p_two_sum"
+]
+}
 },
 {
 "id": "g04",
@@ -1859,7 +2749,13 @@
 ],
 "minutes": 25,
 "source": "Question rapportée du test BCG (fastprep.io), réécrite et testée par Kata Lab",
-"tests": 15
+"tests": 15,
+"patterns": {
+"primary": "p_matrix",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "g05",
@@ -1874,7 +2770,14 @@
 ],
 "minutes": 15,
 "source": "Question rapportée du test BCG (fastprep.io, à l'origine en Pandas), réécrite en PySpark et testée par Kata Lab",
-"tests": 7
+"tests": 7,
+"patterns": {
+"primary": "spark_union",
+"secondary": [
+"spark_aggregations",
+"spark_conditional_aggregation"
+]
+}
 },
 {
 "id": "g06",
@@ -1890,7 +2793,14 @@
 ],
 "minutes": 25,
 "source": "Question rapportée du test BCG (fastprep.io, à l'origine en Pandas), réécrite en PySpark et testée par Kata Lab",
-"tests": 7
+"tests": 7,
+"patterns": {
+"primary": "spark_joins",
+"secondary": [
+"spark_conditional_aggregation",
+"spark_union"
+]
+}
 },
 {
 "id": "g07",
@@ -1906,7 +2816,15 @@
 ],
 "minutes": 30,
 "source": "Question rapportée du test BCG (fastprep.io, à l'origine en Pandas), réécrite en PySpark et testée par Kata Lab",
-"tests": 7
+"tests": 7,
+"patterns": {
+"primary": "spark_dataframe_transformations",
+"secondary": [
+"spark_aggregations",
+"spark_null_handling",
+"spark_union"
+]
+}
 },
 {
 "id": "h04t3",
@@ -1920,7 +2838,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_running_total",
+"secondary": [
+"sql_gaps_islands"
+]
+}
 },
 {
 "id": "h04t4",
@@ -1934,7 +2858,13 @@
 ],
 "minutes": 30,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_simulation",
+"secondary": [
+"p_heap"
+]
+}
 },
 {
 "id": "h05t3",
@@ -1948,7 +2878,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_running_total",
+"secondary": [
+"sql_window_offset"
+]
+}
 },
 {
 "id": "h05t4",
@@ -1962,7 +2898,14 @@
 ],
 "minutes": 30,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_sliding_window",
+"secondary": [
+"p_hash_map",
+"p_simulation"
+]
+}
 },
 {
 "id": "h06t3",
@@ -1977,7 +2920,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_calendar_series",
+"secondary": [
+"sql_percentile",
+"sql_window_offset"
+]
+}
 },
 {
 "id": "h06t4",
@@ -1992,7 +2942,13 @@
 ],
 "minutes": 35,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_design",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "h07t3",
@@ -2007,7 +2963,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_window_offset",
+"secondary": [
+"sql_running_total"
+]
+}
 },
 {
 "id": "h07t4",
@@ -2022,7 +2984,14 @@
 ],
 "minutes": 30,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_math",
+"secondary": [
+"p_simulation",
+"p_hash_map"
+]
+}
 },
 {
 "id": "h08t3",
@@ -2037,7 +3006,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_window_offset",
+"secondary": [
+"sql_dedup"
+]
+}
 },
 {
 "id": "h08t4",
@@ -2052,7 +3027,13 @@
 ],
 "minutes": 35,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_design",
+"secondary": [
+"p_heap"
+]
+}
 },
 {
 "id": "h09t3",
@@ -2067,7 +3048,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_gaps_islands",
+"secondary": [
+"sql_window_offset",
+"sql_aggregation"
+]
+}
 },
 {
 "id": "h09t4",
@@ -2082,7 +3070,13 @@
 ],
 "minutes": 30,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_simulation",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "h10t3",
@@ -2097,7 +3091,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_calendar_series",
+"secondary": [
+"sql_running_total",
+"sql_window_offset"
+]
+}
 },
 {
 "id": "h10t4",
@@ -2112,7 +3113,13 @@
 ],
 "minutes": 35,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_math",
+"secondary": [
+"p_simulation"
+]
+}
 },
 {
 "id": "h11t3",
@@ -2127,7 +3134,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "sql_interval_join",
+"secondary": [
+"sql_dedup",
+"sql_joins"
+]
+}
 },
 {
 "id": "h11t4",
@@ -2141,7 +3155,14 @@
 ],
 "minutes": 30,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_greedy",
+"secondary": [
+"p_queue",
+"p_hash_map"
+]
+}
 },
 {
 "id": "h12t3",
@@ -2156,7 +3177,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_self_join",
+"secondary": [
+"sql_window_rank",
+"sql_aggregation"
+]
+}
 },
 {
 "id": "h12t4",
@@ -2171,7 +3199,13 @@
 ],
 "minutes": 35,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_binary_search",
+"secondary": [
+"p_sorting"
+]
+}
 },
 {
 "id": "h13t3",
@@ -2186,7 +3220,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_conditional_aggregation",
+"secondary": [
+"sql_aggregation",
+"sql_null_handling"
+]
+}
 },
 {
 "id": "h13t4",
@@ -2201,7 +3242,13 @@
 ],
 "minutes": 35,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_union_find",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "h14t3",
@@ -2216,7 +3263,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_window_rank",
+"secondary": [
+"sql_joins",
+"sql_dedup"
+]
+}
 },
 {
 "id": "h14t4",
@@ -2230,7 +3284,14 @@
 ],
 "minutes": 30,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_greedy",
+"secondary": [
+"p_hash_map",
+"p_sorting"
+]
+}
 },
 {
 "id": "h15t3",
@@ -2245,7 +3306,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_cohort_analysis",
+"secondary": [
+"sql_pivot",
+"sql_conditional_aggregation"
+]
+}
 },
 {
 "id": "h15t4",
@@ -2260,7 +3328,11 @@
 ],
 "minutes": 40,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_design",
+"secondary": []
+}
 },
 {
 "id": "h16t3",
@@ -2275,7 +3347,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_gaps_islands",
+"secondary": [
+"sql_calendar_series",
+"sql_window_functions"
+]
+}
 },
 {
 "id": "h16t4",
@@ -2290,7 +3369,13 @@
 ],
 "minutes": 30,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_simulation",
+"secondary": [
+"p_array_scan"
+]
+}
 },
 {
 "id": "h17t3",
@@ -2305,7 +3390,13 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_running_total",
+"secondary": [
+"sql_set_ops"
+]
+}
 },
 {
 "id": "h17t4",
@@ -2319,7 +3410,14 @@
 ],
 "minutes": 30,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_sliding_window",
+"secondary": [
+"p_queue",
+"p_heap"
+]
+}
 },
 {
 "id": "h18t3",
@@ -2334,7 +3432,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_calendar_series",
+"secondary": [
+"sql_window_offset",
+"sql_window_functions"
+]
+}
 },
 {
 "id": "h18t4",
@@ -2349,7 +3454,14 @@
 ],
 "minutes": 35,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_topological_sort",
+"secondary": [
+"p_simulation",
+"p_heap"
+]
+}
 },
 {
 "id": "h19t1",
@@ -2364,7 +3476,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_file_reading",
+"secondary": [
+"spark_data_cleaning",
+"spark_dedup"
+]
+}
 },
 {
 "id": "h19t2",
@@ -2380,7 +3499,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_schema",
+"secondary": [
+"spark_explode",
+"spark_dedup"
+]
+}
 },
 {
 "id": "h19t3",
@@ -2395,7 +3521,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_funnel",
+"secondary": [
+"sql_window_offset",
+"sql_joins"
+]
+}
 },
 {
 "id": "h19t4",
@@ -2410,7 +3543,14 @@
 ],
 "minutes": 40,
 "source": "Kata Lab",
-"tests": 12
+"tests": 12,
+"patterns": {
+"primary": "p_simulation",
+"secondary": [
+"p_design",
+"p_sorting"
+]
+}
 },
 {
 "id": "h20t1",
@@ -2425,7 +3565,15 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_data_cleaning",
+"secondary": [
+"spark_file_reading",
+"spark_string_functions",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "h20t2",
@@ -2440,7 +3588,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_offset",
+"secondary": [
+"spark_dedup",
+"spark_window_functions"
+]
+}
 },
 {
 "id": "h20t3",
@@ -2455,7 +3610,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_percentile",
+"secondary": [
+"sql_window_offset",
+"sql_aggregation"
+]
+}
 },
 {
 "id": "h20t4",
@@ -2470,7 +3632,13 @@
 ],
 "minutes": 35,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_design",
+"secondary": [
+"p_math"
+]
+}
 },
 {
 "id": "h21t1",
@@ -2485,7 +3653,13 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_dedup",
+"secondary": [
+"spark_dataframe_transformations"
+]
+}
 },
 {
 "id": "h21t2",
@@ -2500,7 +3674,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_joins",
+"secondary": [
+"spark_window_rank",
+"spark_window_functions"
+]
+}
 },
 {
 "id": "h21t3",
@@ -2515,7 +3696,13 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_recursive_cte",
+"secondary": [
+"sql_aggregation"
+]
+}
 },
 {
 "id": "h21t4",
@@ -2530,7 +3717,13 @@
 ],
 "minutes": 30,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_design",
+"secondary": [
+"p_simulation"
+]
+}
 },
 {
 "id": "h22t1",
@@ -2545,7 +3738,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_string_functions",
+"secondary": [
+"spark_date_functions",
+"spark_data_cleaning"
+]
+}
 },
 {
 "id": "h22t2",
@@ -2560,7 +3760,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_pivot",
+"secondary": [
+"spark_calendar_grid",
+"spark_data_cleaning"
+]
+}
 },
 {
 "id": "h22t3",
@@ -2575,7 +3782,14 @@
 ],
 "minutes": 25,
 "source": "Kata Lab",
-"tests": 10
+"tests": 10,
+"patterns": {
+"primary": "sql_window_rank",
+"secondary": [
+"sql_window_offset",
+"sql_case_when"
+]
+}
 },
 {
 "id": "h22t4",
@@ -2590,7 +3804,13 @@
 ],
 "minutes": 40,
 "source": "Kata Lab",
-"tests": 11
+"tests": 11,
+"patterns": {
+"primary": "p_design",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "k02",
@@ -2604,7 +3824,11 @@
 ],
 "minutes": 6,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q02",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_dataframe_transformations",
+"secondary": []
+}
 },
 {
 "id": "k03",
@@ -2618,7 +3842,11 @@
 ],
 "minutes": 6,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q03",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": []
+}
 },
 {
 "id": "k04",
@@ -2632,7 +3860,11 @@
 ],
 "minutes": 6,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q04",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": []
+}
 },
 {
 "id": "k05",
@@ -2646,7 +3878,11 @@
 ],
 "minutes": 6,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q05",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_dataframe_transformations",
+"secondary": []
+}
 },
 {
 "id": "k06",
@@ -2660,7 +3896,11 @@
 ],
 "minutes": 6,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q06",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_dataframe_transformations",
+"secondary": []
+}
 },
 {
 "id": "k07",
@@ -2674,7 +3914,11 @@
 ],
 "minutes": 6,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q07",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_dedup",
+"secondary": []
+}
 },
 {
 "id": "k08",
@@ -2688,7 +3932,11 @@
 ],
 "minutes": 6,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q08",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": []
+}
 },
 {
 "id": "k09",
@@ -2702,7 +3950,11 @@
 ],
 "minutes": 6,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q09",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_dataframe_transformations",
+"secondary": []
+}
 },
 {
 "id": "k10",
@@ -2716,7 +3968,11 @@
 ],
 "minutes": 6,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q10",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_dataframe_transformations",
+"secondary": []
+}
 },
 {
 "id": "k11",
@@ -2730,7 +3986,11 @@
 ],
 "minutes": 7,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q11",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": []
+}
 },
 {
 "id": "k12",
@@ -2744,7 +4004,11 @@
 ],
 "minutes": 7,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q12",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": []
+}
 },
 {
 "id": "k13",
@@ -2758,7 +4022,11 @@
 ],
 "minutes": 7,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q13",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": []
+}
 },
 {
 "id": "k14",
@@ -2772,7 +4040,13 @@
 ],
 "minutes": 7,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q14",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_sorting",
+"secondary": [
+"spark_dataframe_transformations"
+]
+}
 },
 {
 "id": "k15",
@@ -2786,7 +4060,13 @@
 ],
 "minutes": 7,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q15",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_sorting",
+"secondary": [
+"spark_dataframe_transformations"
+]
+}
 },
 {
 "id": "k16",
@@ -2800,7 +4080,13 @@
 ],
 "minutes": 7,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q16",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": [
+"spark_string_functions"
+]
+}
 },
 {
 "id": "k17",
@@ -2814,7 +4100,13 @@
 ],
 "minutes": 7,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q17",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": [
+"spark_string_functions"
+]
+}
 },
 {
 "id": "k18",
@@ -2828,7 +4120,11 @@
 ],
 "minutes": 7,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q18",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": []
+}
 },
 {
 "id": "k19",
@@ -2842,7 +4138,11 @@
 ],
 "minutes": 7,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q19",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_null_handling",
+"secondary": []
+}
 },
 {
 "id": "k20",
@@ -2856,7 +4156,11 @@
 ],
 "minutes": 7,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q20",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_dataframe_transformations",
+"secondary": []
+}
 },
 {
 "id": "k21",
@@ -2869,7 +4173,11 @@
 ],
 "minutes": 8,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q21",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_groupby",
+"secondary": []
+}
 },
 {
 "id": "k22",
@@ -2882,7 +4190,11 @@
 ],
 "minutes": 8,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q22",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_aggregations",
+"secondary": []
+}
 },
 {
 "id": "k23",
@@ -2895,7 +4207,11 @@
 ],
 "minutes": 8,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q23",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_aggregations",
+"secondary": []
+}
 },
 {
 "id": "k24",
@@ -2908,7 +4224,11 @@
 ],
 "minutes": 8,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q24",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_aggregations",
+"secondary": []
+}
 },
 {
 "id": "k25",
@@ -2921,7 +4241,11 @@
 ],
 "minutes": 8,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q25",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_groupby",
+"secondary": []
+}
 },
 {
 "id": "k26",
@@ -2934,7 +4258,13 @@
 ],
 "minutes": 8,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q26",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_aggregations",
+"secondary": [
+"spark_filtering"
+]
+}
 },
 {
 "id": "k27",
@@ -2947,7 +4277,11 @@
 ],
 "minutes": 8,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q27",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_aggregations",
+"secondary": []
+}
 },
 {
 "id": "k28",
@@ -2960,7 +4294,11 @@
 ],
 "minutes": 8,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q28",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_aggregations",
+"secondary": []
+}
 },
 {
 "id": "k29",
@@ -2973,7 +4311,11 @@
 ],
 "minutes": 8,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q29",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_conditional_aggregation",
+"secondary": []
+}
 },
 {
 "id": "k31",
@@ -2986,7 +4328,11 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q31",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_joins",
+"secondary": []
+}
 },
 {
 "id": "k32",
@@ -2999,7 +4345,13 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q32",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_joins",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "k33",
@@ -3012,7 +4364,11 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q33",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_joins",
+"secondary": []
+}
 },
 {
 "id": "k34",
@@ -3025,7 +4381,11 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q34",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_joins",
+"secondary": []
+}
 },
 {
 "id": "k35",
@@ -3038,7 +4398,13 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q35",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_joins",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "k36",
@@ -3051,7 +4417,11 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q36",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_joins_anti",
+"secondary": []
+}
 },
 {
 "id": "k37",
@@ -3064,7 +4434,11 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q37",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_joins_anti",
+"secondary": []
+}
 },
 {
 "id": "k39",
@@ -3077,7 +4451,14 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q39",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_left_semi_join",
+"secondary": [
+"spark_joins",
+"spark_dedup"
+]
+}
 },
 {
 "id": "k40",
@@ -3090,7 +4471,11 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q40",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_joins",
+"secondary": []
+}
 },
 {
 "id": "k41",
@@ -3104,7 +4489,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q41",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_dedup_lag",
+"secondary": []
+}
 },
 {
 "id": "k42",
@@ -3118,7 +4507,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q42",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_functions",
+"secondary": []
+}
 },
 {
 "id": "k43",
@@ -3132,7 +4525,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q43",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_offset",
+"secondary": []
+}
 },
 {
 "id": "k44",
@@ -3146,7 +4543,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q44",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_offset",
+"secondary": []
+}
 },
 {
 "id": "k45",
@@ -3160,7 +4561,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q45",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_rank",
+"secondary": []
+}
 },
 {
 "id": "k46",
@@ -3174,7 +4579,14 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q46",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_rank",
+"secondary": [
+"spark_joins",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "k47",
@@ -3188,7 +4600,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q47",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_functions",
+"secondary": []
+}
 },
 {
 "id": "k48",
@@ -3202,7 +4618,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q48",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_functions",
+"secondary": []
+}
 },
 {
 "id": "k49",
@@ -3216,7 +4636,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q49",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_dedup_lag",
+"secondary": []
+}
 },
 {
 "id": "k50",
@@ -3230,7 +4654,13 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q50",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_offset",
+"secondary": [
+"spark_date_functions"
+]
+}
 },
 {
 "id": "k51",
@@ -3244,7 +4674,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q51",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_date_functions",
+"secondary": []
+}
 },
 {
 "id": "k52",
@@ -3258,7 +4692,13 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q52",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_date_functions",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "k53",
@@ -3272,7 +4712,13 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q53",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_date_functions",
+"secondary": [
+"spark_groupby"
+]
+}
 },
 {
 "id": "k54",
@@ -3286,7 +4732,13 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q54",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_aggregations",
+"secondary": [
+"spark_date_functions"
+]
+}
 },
 {
 "id": "k55",
@@ -3300,7 +4752,13 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q55",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_aggregations",
+"secondary": [
+"spark_date_functions"
+]
+}
 },
 {
 "id": "k56",
@@ -3314,7 +4772,13 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q56",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": [
+"spark_date_functions"
+]
+}
 },
 {
 "id": "k57",
@@ -3328,7 +4792,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q57",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_date_functions",
+"secondary": []
+}
 },
 {
 "id": "k58",
@@ -3342,7 +4810,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q58",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_groupby",
+"secondary": []
+}
 },
 {
 "id": "k59",
@@ -3356,7 +4828,13 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q59",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_aggregations",
+"secondary": [
+"spark_filtering"
+]
+}
 },
 {
 "id": "k60",
@@ -3370,7 +4848,13 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q60",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_functions",
+"secondary": [
+"spark_date_functions"
+]
+}
 },
 {
 "id": "k61",
@@ -3386,7 +4870,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q61",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_string_functions",
+"secondary": []
+}
 },
 {
 "id": "k62",
@@ -3402,7 +4890,13 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q62",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": [
+"spark_string_functions"
+]
+}
 },
 {
 "id": "k63",
@@ -3418,7 +4912,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q63",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": []
+}
 },
 {
 "id": "k64",
@@ -3434,7 +4932,13 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q64",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_dedup",
+"secondary": [
+"spark_joins"
+]
+}
 },
 {
 "id": "k65",
@@ -3450,7 +4954,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q65",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_dedup_lag",
+"secondary": []
+}
 },
 {
 "id": "k67",
@@ -3466,7 +4974,14 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q67",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_joins",
+"secondary": [
+"spark_aggregations",
+"spark_null_handling"
+]
+}
 },
 {
 "id": "k68",
@@ -3482,7 +4997,13 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q68",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_filtering",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "k69",
@@ -3498,7 +5019,11 @@
 ],
 "minutes": 12,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q69",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_schema",
+"secondary": []
+}
 },
 {
 "id": "k71",
@@ -3511,7 +5036,13 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q71",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_union",
+"secondary": [
+"spark_dedup"
+]
+}
 },
 {
 "id": "k77",
@@ -3524,7 +5055,11 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q77",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_conditional_aggregation",
+"secondary": []
+}
 },
 {
 "id": "k78",
@@ -3537,7 +5072,11 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q78",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_dataframe_transformations",
+"secondary": []
+}
 },
 {
 "id": "k79",
@@ -3550,7 +5089,13 @@
 ],
 "minutes": 10,
 "source": "kursad-can/data-engineering-interview-practice (MIT) · Q79",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_conditional_aggregation",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "p1m1",
@@ -3562,7 +5107,13 @@
 ],
 "minutes": 5,
 "source": "Kata Lab",
-"tests": 7
+"tests": 7,
+"patterns": {
+"primary": "spark_dataframe_transformations",
+"secondary": [
+"spark_null_handling"
+]
+}
 },
 {
 "id": "p1m2",
@@ -3575,7 +5126,11 @@
 ],
 "minutes": 5,
 "source": "Kata Lab",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_data_cleaning",
+"secondary": []
+}
 },
 {
 "id": "p1m3",
@@ -3587,7 +5142,13 @@
 ],
 "minutes": 5,
 "source": "Kata Lab",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_aggregations",
+"secondary": [
+"spark_groupby"
+]
+}
 },
 {
 "id": "p1m4",
@@ -3599,7 +5160,11 @@
 ],
 "minutes": 5,
 "source": "Kata Lab",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_window_dedup_lag",
+"secondary": []
+}
 },
 {
 "id": "p1m5",
@@ -3611,7 +5176,13 @@
 ],
 "minutes": 5,
 "source": "Kata Lab",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_file_reading",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "p1m6",
@@ -3624,7 +5195,14 @@
 ],
 "minutes": 5,
 "source": "Kata Lab",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "sql_conditional_aggregation",
+"secondary": [
+"sql_aggregation",
+"sql_null_handling"
+]
+}
 },
 {
 "id": "p1m7",
@@ -3636,7 +5214,11 @@
 ],
 "minutes": 5,
 "source": "Kata Lab",
-"tests": 5
+"tests": 5,
+"patterns": {
+"primary": "spark_explode",
+"secondary": []
+}
 },
 {
 "id": "p1m8",
@@ -3649,7 +5231,14 @@
 ],
 "minutes": 5,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "p_heap",
+"secondary": [
+"p_hash_map",
+"p_sorting"
+]
+}
 },
 {
 "id": "p1x1",
@@ -3662,7 +5251,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 7
+"tests": 7,
+"patterns": {
+"primary": "spark_dataframe_transformations",
+"secondary": [
+"spark_null_handling"
+]
+}
 },
 {
 "id": "p1x2",
@@ -3676,7 +5271,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 7
+"tests": 7,
+"patterns": {
+"primary": "spark_cleaning_try_cast",
+"secondary": [
+"spark_data_cleaning"
+]
+}
 },
 {
 "id": "p1x3",
@@ -3690,7 +5291,13 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 7
+"tests": 7,
+"patterns": {
+"primary": "spark_conditional_aggregation",
+"secondary": [
+"spark_aggregations"
+]
+}
 },
 {
 "id": "p1x4",
@@ -3704,7 +5311,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 7
+"tests": 7,
+"patterns": {
+"primary": "spark_window_dedup_lag",
+"secondary": [
+"spark_window_offset"
+]
+}
 },
 {
 "id": "p1x5",
@@ -3719,7 +5332,14 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 6
+"tests": 6,
+"patterns": {
+"primary": "spark_file_reading",
+"secondary": [
+"spark_data_cleaning",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "p1x6",
@@ -3733,7 +5353,14 @@
 ],
 "minutes": 15,
 "source": "Kata Lab",
-"tests": 7
+"tests": 7,
+"patterns": {
+"primary": "sql_window_functions",
+"secondary": [
+"sql_joins",
+"sql_null_handling"
+]
+}
 },
 {
 "id": "p1x7",
@@ -3747,7 +5374,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 7
+"tests": 7,
+"patterns": {
+"primary": "spark_array_functions",
+"secondary": [
+"spark_explode"
+]
+}
 },
 {
 "id": "p1x8",
@@ -3761,7 +5394,13 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 9
+"tests": 9,
+"patterns": {
+"primary": "p_array_scan",
+"secondary": [
+"p_hash_map"
+]
+}
 },
 {
 "id": "p2x1",
@@ -3775,7 +5414,13 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_file_reading",
+"secondary": [
+"spark_data_cleaning"
+]
+}
 },
 {
 "id": "p2x2",
@@ -3789,7 +5434,14 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_union",
+"secondary": [
+"spark_schema",
+"spark_cleaning_try_cast"
+]
+}
 },
 {
 "id": "p2x3",
@@ -3803,7 +5455,13 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_window_dedup_lag",
+"secondary": [
+"spark_file_reading"
+]
+}
 },
 {
 "id": "p2x4",
@@ -3817,7 +5475,14 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_explode",
+"secondary": [
+"spark_schema",
+"spark_aggregations"
+]
+}
 },
 {
 "id": "p2x5",
@@ -3831,7 +5496,13 @@
 ],
 "minutes": 22,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_joins",
+"secondary": [
+"spark_window_rank"
+]
+}
 },
 {
 "id": "p2x6",
@@ -3845,6 +5516,12 @@
 ],
 "minutes": 20,
 "source": "Kata Lab",
-"tests": 8
+"tests": 8,
+"patterns": {
+"primary": "spark_pivot",
+"secondary": [
+"spark_date_functions"
+]
+}
 }
 ]

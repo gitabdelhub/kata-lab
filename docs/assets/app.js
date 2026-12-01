@@ -1710,7 +1710,7 @@
     if (slow) slowReview(W.id);
     const revSoon = W.mode === "exo" && (slow || scores[0] < RULE_SUCCESS_SCORE_THRESHOLD);
     const dayHere = inDay(W.mode, W.id);
-    b.className = "box";
+    b.className = "box result";
     b.innerHTML = `<h3>${outOfTime ? "Time is up" : "Résultat"}</h3>${W.tasks.map((t, i) => `<div class="r"><span>${W.mode === "exam" ? "Task " + (i + 1) + " · " : ""}${esc(t.name)}</span><b>${scores[i]}/100</b></div>`).join("")}
       ${took != null ? `<div class="r"><span>Ton temps</span><b>${fmtDur(took)}${took > W.clock.baseMin * 60000 ? " (prévu " + W.clock.baseMin + " min)" : ""}</b></div>` : ""}
       ${W.mode === "exo" ? patternRevealHtml(W.id, { after: true }) : ""}

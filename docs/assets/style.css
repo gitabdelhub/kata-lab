@@ -179,8 +179,9 @@ body.in-asm{overflow:hidden}
 .morebox{position:absolute;left:16px;bottom:62px;background:var(--as-card);border:1px solid var(--as-line);border-radius:8px;padding:6px;display:grid;min-width:240px;z-index:6;box-shadow:0 18px 40px rgba(15,20,35,.18)}
 .morebox button{background:transparent;border:0;text-align:left;padding:10px 12px;font-size:15px;border-radius:4px}
 .morebox button:hover{background:var(--as-hover)}
-.asm-modal{position:absolute;inset:0;background:rgba(15,20,35,.45);display:grid;place-items:center;z-index:8;padding:16px}
-.asm-modal .box{background:var(--as-card);border:1px solid var(--as-line);border-radius:10px;padding:24px;max-width:520px;width:100%;display:grid;gap:12px}
+.asm-modal{position:absolute;inset:0;background:rgba(15,20,35,.45);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;overscroll-behavior:contain;z-index:8;padding:16px}
+.asm-modal .box{background:var(--as-card);border:1px solid var(--as-line);border-radius:10px;padding:24px;max-width:520px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-block:auto;display:grid;gap:12px}
+.asm-modal .box.result{max-width:820px}
 .asm-modal h3{font-family:var(--f-asm);font-size:21px;margin:0}
 .asm-modal .r{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:7px 0;border-bottom:1px solid var(--as-line);font-variant-numeric:tabular-nums}
 .asm-modal .row2{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
@@ -411,7 +412,7 @@ pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:10
 .asm-modal .box.wide{max-width:820px}
 .ov .err{color:var(--ko);font-size:15px;margin:0}
 .ov .btnrow .pill{font-size:14px;padding:10px 16px}
-@media (max-width:640px){.umpire .row{grid-template-columns:1fr}.today{gap:22px}.ptitle{margin-bottom:22px}}
+@media (max-width:640px){.umpire .row{grid-template-columns:1fr}.today{gap:22px}.ptitle{margin-bottom:22px}.asm-modal{padding:12px}.asm-modal .box{padding:16px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}}
 .alert{display:block}
 .links{flex-wrap:nowrap}
 @media (max-width:900px){
@@ -537,7 +538,7 @@ button.unit:hover{border-color:var(--mint)}
 @media (max-width:640px){.fgrid,.doors{grid-template-columns:1fr}.dstep{grid-template-columns:32px minmax(0,1fr)}.dstep .pill{grid-column:1/-1;justify-content:center}}
 .asm-modal h4.solh{margin:0;font-size:15px}
 .solalt summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--as-dim);margin-bottom:8px}
-.asm-modal .box.wide{max-height:92vh;overflow:auto}
+.asm-modal .box.wide{max-width:820px}
 .asm-ed{position:relative}
 .pastewarn{position:absolute;right:16px;bottom:16px;z-index:6;background:var(--as-sub);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;max-width:min(420px,80%);box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .asm-bottom .stopb{background:var(--as-ok)}

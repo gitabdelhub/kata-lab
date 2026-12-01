@@ -5233,9 +5233,8 @@
 "source": "Kata Lab",
 "tests": 9,
 "patterns": {
-"primary": "p_heap",
+"primary": "p_hash_map",
 "secondary": [
-"p_hash_map",
 "p_sorting"
 ]
 }

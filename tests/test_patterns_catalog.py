@@ -63,6 +63,13 @@ class PatternCatalogTest(unittest.TestCase):
             self.assertIn(pid, patterns.TASK_PATTERNS[tid][1], tid)
             self.assertIn(pid, self.cat["tasks"][tid]["patterns"]["secondary"], tid)
 
+    def test_top_words_uses_hash_map_and_sorting_patterns(self):
+        primary, secondary = patterns.TASK_PATTERNS["p1m8"]
+        self.assertEqual(primary, "p_hash_map")
+        self.assertIn("p_sorting", secondary)
+        self.assertEqual(self.cat["tasks"]["p1m8"]["patterns"]["primary"], primary)
+        self.assertIn("p_sorting", self.cat["tasks"]["p1m8"]["patterns"]["secondary"])
+
     def test_fiches_complete(self):
         self.assertEqual(len(self.cat["patterns"]), len(patterns.PATTERNS))
         keys = ("name", "lang", "category", "difficulty", "signals", "principle", "template",

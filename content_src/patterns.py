@@ -1407,7 +1407,7 @@ TASK_PATTERNS = {
     "h20t4": ("p_design", ["p_math"]),
     "h21t4": ("p_design", ["p_simulation"]),
     "h22t4": ("p_design", ["p_hash_map"]),
-    "p1m8": ("p_heap", ["p_hash_map", "p_sorting"]),
+    "p1m8": ("p_hash_map", ["p_sorting"]),
     "p1x8": ("p_array_scan", ["p_hash_map"]),
 }
 

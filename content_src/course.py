@@ -296,6 +296,14 @@ LINKS = [
 
 
 def write(out, index):
+    import patterns as _patterns
+
+    errors = _patterns.validate(index)
+    if errors:
+        raise SystemExit("catalogue de patterns incohérent :\n" + "\n".join(errors))
+    for tid, meta in index.items():
+        primary, secondary = _patterns.TASK_PATTERNS[tid]
+        meta["patterns"] = {"primary": primary, "secondary": list(secondary)}
     for ex in EXAMS:
         for t in ex["tasks"]:
             assert t in index, f"task manquante : {t}"
@@ -317,6 +325,7 @@ def write(out, index):
         "plan70": PLAN_70,
         "tasks": index,
         "library": [t for t in sorted(index) if t not in exam_tasks],
+        "patterns": _patterns.patterns_json(),
         "links": LINKS,
         "live": __import__("live").check(index),
         "dsa": __import__("dsa").check(index),

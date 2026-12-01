@@ -4,6 +4,7 @@
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const E = window.KataEngines;
+  const PT = window.KataPatterns;
   const esc = (s) => String(s === undefined || s === null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const dec = (b) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), (c) => c.charCodeAt(0))));
   const LANG = { pyspark: "PySpark", sql: "PostgreSQL", python: "Python 3" };
@@ -26,8 +27,14 @@
   const LS = "kata.v1", LSA = "kata.attempt";
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
   const save = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
-  const P0 = () => ({ v: 1, done: {}, sessCount: 0, cur: null, cards: {}, tasks: {}, exams: {}, review: [], errors: {}, notes: {}, days: [], ump: false, dur: 70, live: [], v2: 1, solSeen: {}, day: null, dayN: 1, tnotes: {}, antiRules: { startedAt: null }, examRecall: { week: null, active: null } });
-  let P = Object.assign(P0(), load(LS, {}));
+  const P0 = () => ({ v: 1, done: {}, sessCount: 0, cur: null, cards: {}, tasks: {}, exams: {}, review: [], errors: {}, notes: {}, days: [], ump: false, dur: 70, live: [], v2: 1, solSeen: {}, day: null, dayN: 1, tnotes: {}, antiRules: { startedAt: null }, examRecall: { week: null, active: null }, patterns: PT.createState() });
+  const savedKata = load(LS, null);
+  let P = Object.assign(P0(), savedKata || {});
+  // Sauvegarde pré-migration : uniquement si des progrès existaient déjà sans patterns.
+  if (savedKata && savedKata.v && !savedKata.patterns && !load(PT.BACKUP_KEY, null)) {
+    save(PT.BACKUP_KEY, PT.makeBackup(savedKata));
+  }
+  PT.ensure(P);
   if (!P.antiRules || typeof P.antiRules !== "object" || typeof P.antiRules.startedAt !== "number") P.antiRules = { startedAt: Date.now() };
   // v2 (6 nov 2026) : séance du jour simple, plus de parcours guidé ni d'UMPIRE imposé
   if (!P.v2) { P.v2 = 1; P.ump = false; P.cur = null; P.solSeen = P.solSeen || {}; }
@@ -87,6 +94,109 @@
   }
   const reflex = (id) => CAT.reflexes.find((r) => r.id === id);
   const exam = (id) => CAT.exams.find((e) => e.id === id);
+
+  /* ============================================================ patterns */
+  function patMeta(tid) { return PT.patternOf(CAT, tid); }
+  function patFiche(pid) { return CAT.patterns && CAT.patterns[pid]; }
+  function patStatus(pid) { return PT.statusOf(P, pid); }
+  function patStatusChip(pid) {
+    const st = patStatus(pid);
+    return `<span class="st pstatus ${st}">${esc(PT.STATUS_LABEL[st])}</span>`;
+  }
+  function patTaskIds(pid) {
+    return Object.keys(CAT.tasks).filter((tid) => {
+      const p = CAT.tasks[tid].patterns;
+      return p && (p.primary === pid || (p.secondary || []).indexOf(pid) >= 0);
+    });
+  }
+  function patLinks(pid, limit) {
+    const ids = patTaskIds(pid);
+    const shown = limit ? ids.slice(0, limit) : ids;
+    return shown.map((tid) => `<a class="pill sm ghost" href="#exo-${tid}">${esc(TITLE[tid] || tid)}</a>`).join("")
+      + (limit && ids.length > limit ? `<span class="muted">+ ${ids.length - limit} autres</span>` : "");
+  }
+  function ficheBody(pid, opts) {
+    const p = patFiche(pid);
+    if (!p) return "";
+    const o = opts || {};
+    const l = (arr) => (arr || []).map((x) => `<li>${esc(x)}</li>`).join("");
+    return `<div class="pfiche">
+      <div class="pfiche-meta"><span class="chip">${esc(SHORT[p.lang] || p.lang)}</span><span class="chip">${esc(p.category)}</span><span class="chip">Difficulté ${p.difficulty}/5</span>${o.status === false ? "" : patStatusChip(pid)}</div>
+      <p class="pprinciple"><b>Principe.</b> ${esc(p.principle)}</p>
+      <div class="pgrid">
+        <div><h4>Signaux qui doivent t'alerter</h4><ul>${l(p.signals)}</ul></div>
+        <div><h4>Gabarit réutilisable</h4><pre class="code">${esc(p.template)}</pre></div>
+      </div>
+      <p class="pexplain">${esc(p.explanation)}</p>
+      <div class="pgrid three">
+        <div><h4>Complexité</h4><p><b>Temps :</b> ${esc(p.complexity.time)}<br><b>Espace :</b> ${esc(p.complexity.space)}</p></div>
+        <div><h4>Pièges</h4><ul>${l(p.pitfalls)}</ul></div>
+        <div><h4>Cas limites</h4><ul>${l(p.edge_cases)}</ul></div>
+      </div>
+      <div class="palt"><h4>Autres approches</h4><ul>${l(p.alternatives)}</ul></div>
+    </div>`;
+  }
+  function patternRevealHtml(tid, opts) {
+    const pat = patMeta(tid), p = pat && patFiche(pat.primary);
+    if (!p) return "";
+    const o = opts || {};
+    const ev = PT.evidence(P, pat.primary);
+    const sec = pat.secondary.filter((pid) => patFiche(pid));
+    return `<div class="preveal">
+      <div class="preveal-head"><div><span class="eyebrow">Pattern${o.after ? " révélé après ta soumission" : ""}</span><h4>${esc(p.name)}</h4></div>${patStatusChip(pat.primary)}</div>
+      <p class="pprinciple">${esc(p.principle)}</p>
+      <div class="pgrid three">
+        <div><h4>Complexité</h4><p>${esc(p.complexity.time)} · ${esc(p.complexity.space)}</p></div>
+        <div><h4>Pièges</h4><ul>${(p.pitfalls || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div><h4>Autres approches</h4><ul>${(p.alternatives || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      </div>
+      ${sec.length ? `<p class="psec"><b>Patterns secondaires utilisés :</b> ${sec.map((pid) => `<span class="chip">${esc((patFiche(pid) || {}).name || pid)}</span>`).join(" ")}</p>` : ""}
+      ${o.after && TASKS[tid] && TASKS[tid].solution ? `<details class="solalt p-ref"><summary>Solution de référence</summary>${codeBlock(solutionOf(TASKS[tid]))}</details>` : ""}
+      <p class="muted" style="margin:8px 0 0">Réussites sans indice : ${ev.hintFree}/3 · reconnaissances : ${ev.recognition}/2 · combinaisons : ${ev.combination}/1. <a href="#pattern-${esc(pat.primary)}">Ouvrir la fiche complète</a>.</p>
+    </div>`;
+  }
+  function patternBadge(tid) {
+    const pat = patMeta(tid), p = pat && patFiche(pat.primary);
+    if (!p) return "";
+    return `<p class="pbadge">Pattern : <a href="#pattern-${esc(pat.primary)}" target="_blank" rel="noopener">${esc(p.name)}</a> ${patStatusChip(pat.primary)}</p>`;
+  }
+  function showDiscovery(tid) {
+    const pat = patMeta(tid), p = pat && patFiche(pat.primary);
+    if (!p) { openWorkspace("exo", tid); return; }
+    const m = $("#modal"), b = $("#mbox");
+    b.className = "box wide";
+    b.innerHTML = `<h3>Nouveau pattern · ${esc(p.name)}</h3>
+      <p class="muted" style="margin:0 0 12px">Tu rencontres ce pattern pour la première fois. Lis la fiche une fois, puis attaque l'exercice sans la garder sous les yeux. Elle sera révélée à nouveau après ta soumission.</p>
+      ${ficheBody(pat.primary, { status: false })}
+      <div class="row2"><button id="pBack">Retour à la séance</button><button class="primary" id="pStart">J'ai lu la fiche, commencer l'exercice</button></div>`;
+    m.hidden = false;
+    $("#pBack").onclick = () => { m.hidden = true; goHash(inDay("exo", tid) ? "accueil" : "pratiquer"); };
+    $("#pStart").onclick = () => {
+      PT.markFicheRead(P, tid, pat.primary);
+      persist();
+      m.hidden = true;
+      openWorkspace("exo", tid);
+    };
+  }
+  function renderPattern(pid) {
+    const p = patFiche(pid);
+    if (!p) return goHash("progression");
+    const ev = PT.evidence(P, pid);
+    const ids = patTaskIds(pid);
+    const primary = ids.filter((tid) => (CAT.tasks[tid].patterns || {}).primary === pid);
+    const secondary = ids.filter((tid) => primary.indexOf(tid) < 0);
+    const progress = `<div class="card"><h3>Ta maîtrise</h3><div class="pstats">
+      <div><b>${ev.hintFree}</b><span>réussites sans indice / 3</span></div>
+      <div><b>${ev.recognition}</b><span>reconnaissances / 2</span></div>
+      <div><b>${ev.combination}</b><span>combinaisons / 1</span></div>
+    </div><p class="muted">${esc(PT.STATUS_HINT[ev.status])} ${ev.fails ? "Échecs enregistrés : " + ev.fails + ". Un échec fait redescendre le statut : il faut reconquérir la reconnaissance." : ""}</p></div>`;
+    view().innerHTML = `<section class="ws on">${band(esc(p.name), `<p class="lead" style="padding-bottom:20px">${esc(p.principle)}</p>`, `<div class="crumbs"><a href="#progression">Progression</a> > Patterns > ${esc(p.name)}</div>`)}
+      <div class="wrap"><div class="sect"><div class="card">${ficheBody(pid)}</div>${progress}
+      <div class="card"><h3>Exercices qui utilisent ce pattern</h3>
+        <p class="muted"><b>Principal :</b> ${primary.length} exercice${primary.length > 1 ? "s" : ""}.</p><div class="btnrow">${patLinks(pid, 40)}</div>
+        ${secondary.length ? `<p class="muted" style="margin-top:16px"><b>Secondaire :</b> ces exercices le combinent avec un autre pattern.</p><div class="btnrow">${secondary.slice(0, 40).map((tid) => `<a class="pill sm ghost" href="#exo-${tid}">${esc(TITLE[tid] || tid)}</a>`).join("")}</div>` : ""}
+      </div></div></div></section>`;
+  }
 
   /* ============================================================ parcours */
   function phaseDone(p) { return p.sessions.length > 0 && p.sessions.every((s) => P.done[s.id]); }
@@ -257,6 +367,7 @@
         ${sec("5", "L'écran d'exo", `<ul><li>L'encadré bleu <b>Comment faire, exactement</b> dit en français où écrire, quoi renvoyer et ce que tu dois voir.</li><li><b>RUN TESTS</b> lance les tests visibles. <b>SUBMIT</b> note ta task sur 100 : soumets tôt, puis améliore.</li><li>Les indices sont sous l'énoncé. Le corrigé s'ouvre après 2 essais (MORE, Voir le corrigé).</li><li>Coller un texte venu d'ailleurs est bloqué, comme au vrai test. Copier-coller ton propre code marche.</li><li>Chaque zone s'agrandit en tirant sa barre ; un double-clic sur la barre remet la taille d'origine.</li><li>Un exo fini plus de 2 minutes après le temps prévu (10 % pour les longs) revient en révision, même réussi. Sur l'écran du résultat, écris ta fiche de 3 lignes : elle reste dans Fiches, Mes fiches d'exos.</li></ul>`)}
         ${sec("6", "PySpark : une clé, une seule fois", `<p>SQL et Python marchent tout de suite. Pour PySpark, colle ta clé GitHub une fois dans <a href="#connexion">Connexion</a>. Spark démarre en 1 à 2 minutes au premier exo, puis s'éteint seul après 30 minutes sans utilisation.</p>`)}
         ${sec("7", "Sauvegarder", `<p>Ta progression reste dans ce navigateur : utilise toujours le même, et exporte-la de temps en temps dans <a href="#progression">Progression et sauvegarde</a>.</p>`)}
+        ${sec("8", "Les patterns", `<p>Chaque exo travaille un pattern (Running Total, Window Dedup, Anti-Join…). La première fois, sa fiche s'ouvre avant l'exo : lis-la une fois, puis code sans elle. Un pattern progresse par des réussites sans indice, puis par des exercices refaits quelques jours plus tard en mode reconnaissance (sans fiche ni indice), puis par des combinaisons avec un second pattern. Un échec le fait redescendre. Ta carte des patterns est dans <a href="#progression">Progression</a>.</p>`)}
       </div></div></section>`;
   }
   function renderAlerts() {
@@ -894,7 +1005,7 @@
     $$("[data-sol]").forEach((b) => (b.onclick = () => {
       const i = +b.dataset.sol, row = $("#sol" + i);
       row.hidden = !row.hidden;
-      if (!row.hidden) row.firstElementChild.innerHTML = corrigeHtml(tasks[i]);
+      if (!row.hidden) row.firstElementChild.innerHTML = corrigeHtml(tasks[i]) + patternRevealHtml(tasks[i].id, { after: true });
     }));
   }
 
@@ -906,7 +1017,8 @@
     ex.sort((a, b) => (a.h.ts || 0) - (b.h.ts || 0));
     const taskIds = Object.keys(P.tasks);
     const errs = Object.entries(P.errors).sort((a, b) => b[1] - a[1]);
-    const tabs = `<div class="ptabs" role="tablist">${[["exams", "Examens", ex.length], ["exos", "Exos", taskIds.length], ["errors", "Erreurs", errs.length], ["save", "Sauvegarde", ""]].map(([k, n, c]) => `<button data-t="${k}" class="${progTab === k ? "on" : ""}">${n} ${c !== "" ? `<span class="cnt">${c}</span>` : ""}</button>`).join("")}</div>`;
+    const pats = PT.summary(P, CAT);
+    const tabs = `<div class="ptabs" role="tablist">${[["exams", "Examens", ex.length], ["exos", "Exos", taskIds.length], ["patterns", "Patterns", pats.total], ["errors", "Erreurs", errs.length], ["save", "Sauvegarde", ""]].map(([k, n, c]) => `<button data-t="${k}" class="${progTab === k ? "on" : ""}">${n} ${c !== "" ? `<span class="cnt">${c}</span>` : ""}</button>`).join("")}</div>`;
     let body = "";
     if (progTab === "exams") {
       if (!ex.length) body = `<p class="empty">Ta courbe apparaîtra après ton premier examen.</p>`;
@@ -924,11 +1036,27 @@
       }
     } else if (progTab === "exos") {
       body = taskIds.length ? `<div class="card"><table class="tbl"><tr><th>Exo</th><th>Meilleure</th><th>Dernière</th><th>Essais</th><th></th></tr>${taskIds.map((id) => { const t = P.tasks[id]; return `<tr><td>${esc(TITLE[id] || id)}</td><td class="score-chip ${t.best >= RULE_SUCCESS_SCORE_THRESHOLD ? "ok-t" : ""}">${t.best}/100</td><td class="score-chip">${t.last}/100</td><td>${t.n}</td><td><a class="pill sm ghost" href="#exo-${id}">Refaire</a></td></tr>`; }).join("")}</table></div>` : `<p class="empty">Aucun exo soumis pour l'instant.</p>`;
+    } else if (progTab === "patterns") {
+      const ids = PT.usedPatternIds(CAT).filter((pid) => CAT.patterns && CAT.patterns[pid]);
+      const groups = [["pyspark", "PySpark"], ["sql", "SQL"], ["python", "Python"]];
+      body = `<div class="card"><h3>Ta carte des patterns</h3>
+        <p class="muted" style="margin-top:0">Un pattern progresse par étapes : fiche lue, réussites sans indice, reconnaissance à quelques jours d'intervalle, puis combinaison avec un autre pattern. Un échec fait redescendre le statut.</p>
+        <div class="pstats">${["new", "discovered", "consolidating", "recognized", "mastered"].map((st) => `<div><b>${pats.counts[st]}</b><span>${esc(PT.STATUS_LABEL[st])}</span></div>`).join("")}</div></div>
+        ${groups.map(([lang, label]) => {
+          const list = ids.filter((pid) => (CAT.patterns[pid] || {}).lang === lang);
+          if (!list.length) return "";
+          return `<div class="card" style="margin-top:18px"><h3>${label} <span class="muted" style="font-weight:400;font-size:15px">(${list.length})</span></h3><div class="plist">${list.map((pid) => {
+            const p = CAT.patterns[pid], ev = PT.evidence(P, pid);
+            return `<a class="prow" href="#pattern-${pid}"><span class="pname"><b>${esc(p.name)}</b><small>${esc(p.category)}</small></span>${patStatusChip(pid)}<span class="pev">${ev.hintFree}/3 sans indice · ${ev.recognition}/2 reconnu · ${ev.combination}/1 combiné</span></a>`;
+          }).join("")}</div></div>`;
+        }).join("")}`;
     } else if (progTab === "errors") {
       body = errs.length ? `<div class="panel"><h3>Les thèmes où tu perds des points</h3><p class="muted">Compté à chaque soumission sous 80/100. Relis le réflexe du thème qui revient le plus.</p>${errs.map(([g, n]) => `<div class="err"><span>${esc(g)}</span><span class="chip ko">${n} fois</span></div>`).join("")}</div>` : `<p class="empty">Rien pour l'instant.</p>`;
     } else {
+      const backup = load(PT.BACKUP_KEY, null);
       body = `<div class="card"><h3>Ta progression est dans ce navigateur</h3><p class="muted">Elle reste sur cet ordinateur, dans Chrome. Exporte-la de temps en temps : si tu changes d'ordinateur ou si tu vides Chrome, tu pourras la réimporter.</p>
-        <div class="btnrow"><button class="pill sm" id="exp">Exporter (fichier .json)</button><label class="pill sm ghost" style="cursor:pointer">Importer<input type="file" id="imp" accept="application/json,.json" hidden></label><button class="pill sm ghost" id="rst">Tout remettre à zéro</button></div><p id="saveMsg" class="muted"></p></div>`;
+        <div class="btnrow"><button class="pill sm" id="exp">Exporter (fichier .json)</button><label class="pill sm ghost" style="cursor:pointer">Importer<input type="file" id="imp" accept="application/json,.json" hidden></label><button class="pill sm ghost" id="rst">Tout remettre à zéro</button>${PT.isValidBackup(backup) ? '<button class="pill sm ghost" id="prst">Restaurer la sauvegarde pré-migration</button>' : ""}</div><p id="saveMsg" class="muted"></p>
+        ${PT.isValidBackup(backup) ? `<p class="muted" style="margin-bottom:0">Une sauvegarde faite juste avant l'ajout des patterns existe (${esc(new Date(backup.createdAt).toLocaleDateString("fr-FR"))}). Elle reste conservée après une restauration.</p>` : ""}</div>`;
     }
     view().innerHTML = `<section class="ws on">${band("Progression", tabs)}<div class="wrap"><div class="sect">${body}</div></div></section>`;
     $$(".ptabs button").forEach((b) => (b.onclick = () => { progTab = b.dataset.t; renderProgress(); }));
@@ -942,11 +1070,25 @@
         try {
           const j = JSON.parse(await ev.target.files[0].text());
           if (!j.kata || !j.kata.v) throw new Error("fichier inconnu");
-          P = Object.assign(P0(), j.kata); persist(); if (j.attempt) save(LSA, j.attempt);
+          P = Object.assign(P0(), j.kata); PT.ensure(P); PT.seedFromLegacy(P, CAT); persist(); if (j.attempt) save(LSA, j.attempt);
           $("#saveMsg").textContent = "✓ Progression importée.";
         } catch (e) { $("#saveMsg").textContent = "Ce fichier ne ressemble pas à une sauvegarde Kata Lab."; }
       };
-      $("#rst").onclick = () => { if (confirm("Effacer toute ta progression ? Exporte-la d'abord si tu veux la garder.")) { P = P0(); persist(); save(LSA, null); renderProgress(); } };
+      $("#rst").onclick = () => { if (confirm("Effacer toute ta progression ? Exporte-la d'abord si tu veux la garder.")) { P = P0(); PT.ensure(P); persist(); save(LSA, null); renderProgress(); } };
+      const rst = $("#prst");
+      if (rst) rst.onclick = () => {
+        const backup = load(PT.BACKUP_KEY, null);
+        const payload = PT.restorePayload(backup);
+        if (!payload) { $("#saveMsg").textContent = "Sauvegarde pré-migration illisible : rien n'a été modifié."; return; }
+        if (!confirm("Restaurer la sauvegarde pré-migration ?\n\nATTENTION : toute la progression faite depuis l'ajout des patterns (exercices, examens, révisions, notes, patterns) sera remplacée par l'état sauvegardé. La sauvegarde elle-même sera conservée.")) return;
+        if (!confirm("Dernière confirmation : restaurer maintenant ? Cette action remplace ta progression actuelle.")) return;
+        P = Object.assign(P0(), payload);
+        PT.ensure(P);
+        persist();
+        save(LSA, null);
+        renderProgress();
+        $("#saveMsg").textContent = "✓ Sauvegarde pré-migration restaurée. La sauvegarde est toujours disponible.";
+      };
     }
   }
 
@@ -1154,6 +1296,8 @@
       results: prev ? prev.results : {},
       clock: prev ? prev.clock : { endsAt: null, pausedLeft: null, mode: mode === "exam" ? "strict" : "train", baseMin: minutes, dur: minutes * 60000 },
       hints: {}, fr: false, maxHints: null, ruleProof, reviewExam,
+      recognition: mode === "exo" && PT.isRecognitionMode(P, CAT, id, Date.now()),
+      solViewed: false,
     });
     if (RULE_STRICT_EXAM_LOCK_ENABLED && W.mode === "exam"
       && W.clock && typeof W.clock === "object"
@@ -1251,7 +1395,9 @@
     const t = W.tasks[W.cur], p = $("#paper"), exo = W.mode === "exo";
     if (W.side === "desc") {
       let extra = "";
-      if (exo) {
+      if (exo && W.recognition) {
+        extra = `<div class="recog"><b>Mode reconnaissance.</b> Tu as déjà réussi cet exercice il y a quelques jours. Retrouve le pattern et la méthode sans aide : les indices, le « comment faire » et la fiche reviennent après ta soumission.</div>`;
+      } else if (exo) {
         const all = t.hints || [], lim = W.maxHints == null ? all.length : W.maxHints;
         const hs = all.slice(0, lim), fr = t.summary_fr && lim > 0;
         extra = `<div class="hintbox">${fr ? '<button data-fr="1">Aide à la lecture (FR)</button>' : ""}${hs.map((_, k) => `<button data-h="${k}">Indice ${k + 1}</button>`).join("")}</div>`;
@@ -1265,9 +1411,10 @@
         const shown = W.hints[W.cur] || [];
         shown.forEach((k) => (extra += `<div class="hinttxt"><b>Indice ${k + 1} :</b> ${esc(hs[k])}</div>`));
       }
-      const howOpen = exo && P.howto !== false;
-      const how = t.howto ? `<details class="howto"${howOpen ? " open" : ""}><summary>Comment faire, exactement <span>(en français : où écrire, quoi renvoyer, ce que tu dois voir)</span></summary>${t.howto}</details>` : "";
-      p.innerHTML = `<h2>${W.mode === "exam" ? "Task " + (W.cur + 1) + " · " : ""}${esc(t.name)}</h2>` + how + t.desc + extra;
+      const howOpen = exo && !W.recognition && P.howto !== false;
+      const how = t.howto && !(exo && W.recognition) ? `<details class="howto"${howOpen ? " open" : ""}><summary>Comment faire, exactement <span>(en français : où écrire, quoi renvoyer, ce que tu dois voir)</span></summary>${t.howto}</details>` : "";
+      const badge = exo && !W.recognition ? patternBadge(t.id) : "";
+      p.innerHTML = `<h2>${W.mode === "exam" ? "Task " + (W.cur + 1) + " · " : ""}${esc(t.name)}</h2>` + badge + how + t.desc + extra;
       $$("[data-h]", p).forEach((b) => (b.onclick = () => { const a = W.hints[W.cur] || (W.hints[W.cur] = []); const k = +b.dataset.h; if (!a.includes(k)) a.push(k); saveSoon(); updateSolutionButton(t.id); renderPaper(); }));
       const hw = $("details.howto", p); if (hw && exo) hw.ontoggle = () => { P.howto = hw.open; persist(); };
       const fr = $("[data-fr]", p); if (fr) fr.onclick = () => { W.fr = !W.fr; renderPaper(); };
@@ -1350,6 +1497,7 @@
         h += `<div class="tcase closed hiddenT"><button disabled><span class="car">▾</span>Test ${t.visible.length + j + 1} <span style="font-weight:500;color:var(--as-dim);font-size:15px">· hidden</span><span class="res ${cls}">${lab}</span></button></div>`;
       });
     }
+    if (R.sub && W.mode === "exo" && W.recognition) h += patternRevealHtml(t.id, { after: true });
     box.innerHTML = h;
     $$("[data-k]", box).forEach((b) => (b.onclick = () => { W.open[b.dataset.k] = !W.open[b.dataset.k]; renderTests(); }));
     $$("[data-p]", box).forEach((b) => (b.onclick = () => { W.open[b.dataset.p + "p"] = b.dataset.v; renderTests(); }));
@@ -1388,6 +1536,13 @@
       markQualifiedStreakSubmission(R.score);
       if (W.mode === "exo") {
         recordTask(t.id, R.score);
+        W.patLast = PT.recordSubmission(P, CAT, t.id, {
+          score: R.score,
+          hints: (W.hints[ti] || []).length,
+          recognition: !!W.recognition,
+          solutionViewed: !!W.solViewed,
+        });
+        persist();
         if (R.score < RULE_SUCCESS_SCORE_THRESHOLD) recordErrors(t.tags);
         updateSolutionButton(t.id);
       }
@@ -1558,6 +1713,7 @@
     b.className = "box";
     b.innerHTML = `<h3>${outOfTime ? "Time is up" : "Résultat"}</h3>${W.tasks.map((t, i) => `<div class="r"><span>${W.mode === "exam" ? "Task " + (i + 1) + " · " : ""}${esc(t.name)}</span><b>${scores[i]}/100</b></div>`).join("")}
       ${took != null ? `<div class="r"><span>Ton temps</span><b>${fmtDur(took)}${took > W.clock.baseMin * 60000 ? " (prévu " + W.clock.baseMin + " min)" : ""}</b></div>` : ""}
+      ${W.mode === "exo" ? patternRevealHtml(W.id, { after: true }) : ""}
       <p style="margin:0;color:var(--as-dim);font-size:14px">${W.mode === "exam" ? "L'analyse guidée te montre le corrigé de chaque task et t'aide à comprendre tes erreurs." : scores[0] >= RULE_SUCCESS_SCORE_THRESHOLD ? (slow ? "Réussi, mais plus de " + Math.round(tolMs / 60000) + " min au-delà du temps prévu : cet exo reviendra en révision dans " + INTERVALS[0] + " séances, pour le refaire plus vite." : inTol ? "Réussi, dans la marge de temps (jusqu'à " + Math.round(tolMs / 60000) + " min de plus). Pas de révision." : "Réussi (" + RULE_SUCCESS_SCORE_THRESHOLD + " ou plus).") : solutionProofAvailable(W.id) ? "Sous " + RULE_SUCCESS_SCORE_THRESHOLD + " : cet exo reviendra en révision. Regarde le corrigé, puis refais-le de mémoire." : "Sous " + RULE_SUCCESS_SCORE_THRESHOLD + " : recommence, tu peux y arriver. Le corrigé reste verrouillé jusqu'à l'effort demandé."}</p>
       ${W.mode === "exo" ? `<div class="mynote${revSoon ? " hot" : ""}"><b>Ta fiche sur cet exo, avec tes mots</b><p>${revSoon ? "Écris-la maintenant, quand c'est frais : elle reviendra avec l'exo en révision. Elle ne remplace pas la réussite." : "Optionnel : 3 lignes pour t'en souvenir dans 2 mois."}</p>${noteForm(W.id)}</div>` : ""}
       <div class="row2"><button id="mBack">Retour au site</button>${W.mode === "exo" ? '<button id="mKeep">Recommencer avec mon code</button><button id="mAgain">Recommencer à zéro</button>' : '<button id="mAgain">Recommencer</button>'}${W.mode === "exo" ? (solutionProofAvailable(W.id) ? '<button id="mSol">Voir le corrigé</button>' : "") : `<button ${insess || dayHere ? "" : 'class="primary"'} id="mAna">Analyse guidée</button>`}${dayHere ? '<button class="primary" id="mDay">Retour à la séance</button>' : ""}${insess ? `<button class="primary" id="mNext">${isMiniOfStep(W.id) ? "Retour à la leçon" : esc(nextLabel())}</button>` : ""}</div>`;
@@ -1585,6 +1741,7 @@
     const sub = Object.keys(W.lastSub).length > 0;
     if (!sub && W.clock.endsAt && (left() > 0 || isOver()) && !confirm("Tu n'as pas encore soumis. Regarder le corrigé maintenant ? (Conseil : soumets d'abord, même incomplet.)")) return;
     if (W.mode === "exo") {
+      W.solViewed = true;
       if (RULE_SOLUTION_RETURNS_TOMORROW_ENABLED) {
         const item = P.review.find((r) => r.task === t.id);
         if (item) { item.stage = 0; item.due = P.sessCount + 1; }
@@ -1889,7 +2046,7 @@
     const asm = /^(exam|exam-review|exo)-/.test(h);
     $("#v-examen").classList.toggle("on", asm);
     document.body.classList.toggle("in-asm", asm);
-    const nv = /^(exos|pratiquer)/.test(h) ? "pratiquer" : /^(examens|analyse-|exam-review-)/.test(h) ? "examens" : /^(fiche|apprendre|reflexe-|dsa|lire|live|progression|guide)/.test(h) ? "fiches" : h === "connexion" ? "connexion" : "accueil";
+    const nv = /^(exos|pratiquer)/.test(h) ? "pratiquer" : /^(examens|analyse-|exam-review-)/.test(h) ? "examens" : /^(fiche|apprendre|reflexe-|dsa|lire|live|guide)/.test(h) ? "fiches" : /^(progression|pattern-)/.test(h) ? "progression" : h === "connexion" ? "connexion" : "accueil";
     $$("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === nv));
     $("#streakN").textContent = streak() + (streak() > 1 ? " jours" : " jour");
     renderSessbar(asm);
@@ -1898,7 +2055,11 @@
     if (!asm) window.scrollTo(0, 0);
     if ((m = h.match(/^exam-review-(\w+)$/))) return openWorkspace("exam", m[1], false, true);
     if ((m = h.match(/^exam-(\w+)$/))) return openWorkspace("exam", m[1]);
-    if ((m = h.match(/^exo-(\w+)$/))) return openWorkspace("exo", m[1]);
+    if ((m = h.match(/^exo-(\w+)$/))) {
+      if (PT.shouldDiscover(P, CAT, m[1])) return showDiscovery(m[1]);
+      return openWorkspace("exo", m[1]);
+    }
+    if ((m = h.match(/^pattern-(\w+)$/))) return renderPattern(m[1]);
     if ((m = h.match(/^reflexe-(\w+)$/))) return renderLesson(m[1]);
     if ((m = h.match(/^analyse-(\w+)$/))) return renderAnalysis(m[1]);
     if (h === "seance") return goHash("accueil");
@@ -1995,6 +2156,7 @@
       return;
     }
     TITLE = Object.fromEntries(Object.entries(CAT.tasks).map(([k, v]) => [k, v.name]));
+    PT.seedFromLegacy(P, CAT);
     buildOrder();
     seedMethodCards(); persist();
     bindWorkspace();

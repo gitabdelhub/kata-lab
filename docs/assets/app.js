@@ -27,7 +27,7 @@
   const LS = "kata.v1", LSA = "kata.attempt";
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
   const save = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
-  const P0 = () => ({ v: 1, done: {}, sessCount: 0, cur: null, cards: {}, tasks: {}, exams: {}, review: [], errors: {}, notes: {}, days: [], ump: false, dur: 70, live: [], v2: 1, solSeen: {}, day: null, dayN: 1, tnotes: {}, antiRules: { startedAt: null }, examRecall: { week: null, active: null }, patterns: PT.createState() });
+  const P0 = () => ({ v: 1, done: {}, sessCount: 0, cur: null, cards: {}, tasks: {}, exams: {}, review: [], deferredTasks: {}, errors: {}, notes: {}, days: [], ump: false, dur: 70, live: [], v2: 1, solSeen: {}, day: null, dayN: 1, tnotes: {}, antiRules: { startedAt: null }, examRecall: { week: null, active: null }, patterns: PT.createState() });
   const savedKata = load(LS, null);
   let P = Object.assign(P0(), savedKata || {});
   // Sauvegarde pré-migration : uniquement si des progrès existaient déjà sans patterns.
@@ -114,6 +114,33 @@
     const shown = limit ? ids.slice(0, limit) : ids;
     return shown.map((tid) => `<a class="pill sm ghost" href="#exo-${tid}">${esc(TITLE[tid] || tid)}</a>`).join("")
       + (limit && ids.length > limit ? `<span class="muted">+ ${ids.length - limit} autres</span>` : "");
+  }
+  const DSA_FOR_PATTERN = {
+    p_hash_map: "dsa01", p_two_pointers: "dsa02", p_sliding_window: "dsa03",
+    p_stack: "dsa04", p_queue: "dsa04", p_monotonic_stack: "dsa04",
+    p_binary_search: "dsa05", p_sorting: "dsa06", p_intervals: "dsa06",
+    p_backtracking: "dsa07", p_linked_list: "dsa08", p_tree_traversal: "dsa09",
+    p_heap: "dsa10", p_bfs: "dsa11", p_dfs: "dsa11", p_topological_sort: "dsa11",
+    p_union_find: "dsa11", p_dynamic_programming: "dsa12", p_greedy: "dsa13", p_trie: "dsa13",
+  };
+  function pythonCoachHtml(tid) {
+    const task = CAT.tasks[tid], meta = patMeta(tid);
+    if (!task || task.lang !== "python" || !meta) return "";
+    const p = patFiche(meta.primary);
+    if (!p) return "";
+    const related = patTaskIds(meta.primary).filter((id) => id !== tid && CAT.tasks[id]
+      && CAT.tasks[id].lang === "python" && !EXAM_OF[id]).slice(0, 3);
+    const dsa = DSA_FOR_PATTERN[meta.primary] && dsaP(DSA_FOR_PATTERN[meta.primary]);
+    return `<details class="pycoach" open><summary>Avant de coder : comprendre et réutiliser « ${esc(p.name)} »</summary>
+      <p>Cette première tentative sert à apprendre, pas à battre le chrono. Le pattern est un outil pour raisonner, pas du code à mémoriser.</p>
+      <ol><li><b>Repère le signal</b> dans l'énoncé : ${p.signals.map(esc).join(" · ")}.</li>
+      <li><b>Pourquoi ce pattern ?</b> ${esc(p.principle)} ${esc(p.explanation)}</li>
+      <li><b>Plan avant le code :</b> dis ce que représente ta structure, ce qu'une boucle traite et comment tu construis la sortie.</li>
+      <li><b>Teste mentalement :</b> ${p.edge_cases.map(esc).join(" · ")}.</li></ol>
+      <h4>Gabarit à adapter, pas à recopier</h4><pre class="code">${esc(p.template)}</pre>
+      <p class="muted">Réussir reste défini par ${RULE_SUCCESS_SCORE_THRESHOLD}/100. Si tu bloques, reviens à l'Accueil et choisis « Mettre de côté » : tu pourras continuer, et cet exercice reviendra en révision.</p>
+      <div class="btnrow"><a class="pill sm ghost" href="#pattern-${esc(meta.primary)}" target="_blank" rel="noopener">Fiche complète du pattern</a>${dsa ? `<a class="pill sm ghost" href="#dsa-${dsa.id}" target="_blank" rel="noopener">Leçon DSA : ${esc(dsa.title)}</a>` : ""}${related.map((id) => `<a class="pill sm ghost" href="#exo-${id}" target="_blank" rel="noopener">Réutiliser : ${esc(TITLE[id] || CAT.tasks[id].name)}</a>`).join("")}</div>
+    </details>`;
   }
   function ficheBody(pid, opts) {
     const p = patFiche(pid);
@@ -312,6 +339,13 @@
   function recordTask(tid, score, inReview) {
     const t = P.tasks[tid] || (P.tasks[tid] = { best: 0, last: 0, n: 0, hist: [] });
     t.best = Math.max(t.best, score); t.last = score; t.n++; t.hist.push({ at: today(), score }); t.hist = t.hist.slice(-20);
+    P.deferredTasks = P.deferredTasks || {};
+    const wasDeferred = Number.isFinite(P.deferredTasks[tid]);
+    if (score >= RULE_SUCCESS_SCORE_THRESHOLD && wasDeferred) {
+      delete P.deferredTasks[tid];
+      P.review = P.review.filter((r) => r.task !== tid);
+      if (P.day && P.day.skipped) delete P.day.skipped[tid];
+    }
     const item = P.review.find((r) => r.task === tid);
     if (score < RULE_SUCCESS_SCORE_THRESHOLD) {
       if (item) { item.stage = 0; item.due = P.sessCount + INTERVALS[0]; }
@@ -360,7 +394,7 @@
     const sec = (n, t, body) => `<div class="card guide-sec"><span class="eyebrow">${n}</span><h3 style="margin:4px 0 10px">${t}</h3>${body}</div>`;
     view().innerHTML = `<section class="ws on">${band("Mode d'emploi", `<p class="lead" style="padding-bottom:28px">Kata Lab en 2 minutes : une séance par jour, et trois espaces libres à côté.</p>`)}
       <div class="wrap"><div class="sect guide">
-        ${sec("1", "Chaque jour : la séance sur l'Accueil", `<p>L'Accueil te donne 4 exos : un SQL, un PySpark, un Python et une révision. Tu ne vois ni leur titre ni leur langage avant de les ouvrir, et leur ordre change à chaque séance : pas de choix à la carte. Un exo est coché uniquement avec ${RULE_SUCCESS_SCORE_THRESHOLD}/100 ou plus. Quand tout est coché, la séance suivante apparaît, peu importe le jour. Toutes les 7 séances, la séance est un examen complet.</p><div class="btnrow"><a class="pill" href="#accueil">Ma séance</a></div>`)}
+        ${sec("1", "Chaque jour : la séance sur l'Accueil", `<p>L'Accueil propose jusqu'à 3 nouveaux exos (SQL, PySpark et Python) et un rappel : une fiche ou un exo à refaire. L'ordre change à chaque séance. Un exo est réussi à ${RULE_SUCCESS_SCORE_THRESHOLD}/100 ou plus; si tu bloques, « Mettre de côté » te laisse avancer sans le valider, et l'exo revient en révision. Un examen déjà passé peut aussi apparaître séparément : il est facultatif. Toutes les 7 séances, la séance du jour est un examen complet.</p><div class="btnrow"><a class="pill" href="#accueil">Ma séance</a></div>`)}
         ${sec("2", "Pratiquer", `<p>Tous les exos dans une liste, dans l'ordre conseillé. Filtre par langage, thème ou statut (À faire, Réussi, À refaire), ou cherche un mot comme « Window ».</p>`)}
         ${sec("3", "Examens", `<p>${CAT.exams.filter((e) => !e.mini).length} examens au format du test : 4 tasks, 70 minutes, chaque task notée sur 100, avec PySpark, SQL et Python dans chacun. Le chrono est strict et aucun temps n'est conseillé par task : tu gères ton temps. Après l'examen, l'analyse guidée te montre le corrigé de chaque task.</p>`)}
         ${sec("4", "Fiches", `<p>Le résumé de SQL, PySpark et Python : syntaxe, exemple court, piège, et les exos liés. Dans chaque exo, un lien ouvre la bonne partie de la fiche dans un nouvel onglet.</p>`)}
@@ -617,7 +651,11 @@
   const isDoneTask = (id) => (P.tasks[id] && P.tasks[id].best >= RULE_SUCCESS_SCORE_THRESHOLD) || !!(P.solSeen || {})[id];
   // Les nouvelles fiches ne ferment plus un exo raté. Les fiches écrites avant cette règle restent reconnues.
   const isClosedTask = (id) => isDoneTask(id) || (RULE_NOTE_NOT_CLOSE_ENABLED ? hasLegacyNote(id) : hasNote(id));
-  function nextOf(lang, taken) { return QUEUE[lang].find((id) => !isClosedTask(id) && !taken.includes(id)) || null; }
+  function nextOf(lang, taken) {
+    P.deferredTasks = P.deferredTasks || {};
+    return QUEUE[lang].find((id) => !isClosedTask(id) && !taken.includes(id)
+      && !(Number.isFinite(P.deferredTasks[id]) && P.deferredTasks[id] > P.sessCount)) || null;
+  }
   function nextExam() { return CAT.exams.find((e) => !((P.exams[e.id] || {}).hist || []).length) || null; }
   function examRecallWeekKey(date) {
     const sunday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() - RULE_EXAM_RECALL_DAY + 7) % 7));
@@ -680,11 +718,32 @@
     return { n, at, items, rev, shuf: 1 };
   }
   function dayStepDone(st) {
-    if (st.kind === "exo") return isClosedTask(st.id);
-    if (st.kind === "redo") { const t = P.tasks[st.id] || {}; return ((t.n || 0) > st.n0 && t.last >= RULE_SUCCESS_SCORE_THRESHOLD) || ((P.solSeen || {})[st.id] || 0) > P.day.at || (!RULE_NOTE_NOT_CLOSE_ENABLED && ((P.ended || {})[st.id] || 0) > P.day.at && hasNote(st.id)); }
+    if (st.kind === "exo") return isClosedTask(st.id) || !!(P.day && P.day.skipped && P.day.skipped[st.id]);
+    if (st.kind === "redo") {
+      if (P.day && P.day.skipped && P.day.skipped[st.id]) return true;
+      const t = P.tasks[st.id] || {};
+      return ((t.n || 0) > st.n0 && t.last >= RULE_SUCCESS_SCORE_THRESHOLD)
+        || ((P.solSeen || {})[st.id] || 0) > P.day.at
+        || (!RULE_NOTE_NOT_CLOSE_ENABLED && ((P.ended || {})[st.id] || 0) > P.day.at && hasNote(st.id));
+    }
     if (st.kind === "fiche") return !!P.day.rev.read;
     if (st.kind === "exam") return (((P.exams[st.id] || {}).hist || []).filter((h) => (h.ts || 0) >= P.day.at)).length > 0;
     return false;
+  }
+  function deferDayStep(id) {
+    const d = P.day;
+    if (!d || !CAT.tasks[id]) return;
+    const step = daySteps().find((st) => (st.kind === "exo" || st.kind === "redo") && st.id === id);
+    if (!step || dayStepDone(step)) return;
+    d.skipped = d.skipped || {};
+    d.skipped[id] = true;
+    P.deferredTasks = P.deferredTasks || {};
+    P.deferredTasks[id] = P.sessCount + INTERVALS[0] + 1;
+    const item = P.review.find((r) => r.task === id);
+    if (item) { item.stage = 0; item.due = P.sessCount + INTERVALS[0]; }
+    else P.review.push({ task: id, stage: 0, due: P.sessCount + INTERVALS[0] });
+    persist();
+    renderHome();
   }
   function daySteps() {
     const d = P.day;
@@ -728,6 +787,7 @@
       let exoN = 0;
       const row = (st) => {
         const ok = dayStepDone(st);
+        const skipped = (st.kind === "exo" || st.kind === "redo") && P.day.skipped && P.day.skipped[st.id] && !isClosedTask(st.id);
         if (st.kind !== "exam" && st.kind !== "fiche") exoN++;
         let lab, sub, href, btn;
         if (st.kind === "exam") {
@@ -739,20 +799,23 @@
         } else {
           const t = CAT.tasks[st.id];
           lab = "Exo " + exoN;
-          sub = "";
+          sub = skipped ? "Mis de côté · revient en révision" : "";
           href = "#exo-" + st.id; btn = attemptFor("exo", st.id) ? "Reprendre" : st.kind === "redo" ? "Refaire" : "Ouvrir l'exo";
         }
-        return `<div class="dstep ${ok ? "done" : ""}"><span class="ck">${ok ? "✓" : st.kind === "exam" ? "E" : st.kind === "fiche" ? "📖" : exoN}</span><div class="t"><b>${lab}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</div><a class="pill sm ${ok ? "ghost" : ""}" href="${href}">${ok ? "Revoir" : btn}</a></div>`;
+        const canDefer = !ok && (st.kind === "exo" || st.kind === "redo");
+        return `<div class="dstep ${ok ? "done" : ""} ${skipped ? "deferred" : ""}"><span class="ck">${skipped ? "↻" : ok ? "✓" : st.kind === "exam" ? "E" : st.kind === "fiche" ? "📖" : exoN}</span><div class="t"><b>${lab}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</div><div class="dstep-actions"><a class="pill sm ${ok ? "ghost" : ""}" href="${href}">${ok ? "Revoir" : btn}</a>${canDefer ? `<button class="pill sm ghost" data-defer-day="${esc(st.id)}">Mettre de côté</button>` : ""}</div></div>`;
       };
       const all = done === steps.length;
-      card = `<div class="day"><div class="dayhead"><div><span class="eyebrow">Séance du jour · séance ${d.n}</span><h2>${d.exam ? "Jour d'examen" : steps[0].kind === "fiche" ? "Lis le rappel, puis " + (steps.length - 1) + " exos dans l'ordre que tu veux" : steps.length + " exos, dans l'ordre que tu veux"}</h2></div><span class="muted">${done} / ${steps.length} fait${done > 1 ? "s" : ""}</span></div>
+      const practiceCount = steps.filter((st) => st.kind === "exo" || st.kind === "redo").length;
+      const hasFiche = steps.some((st) => st.kind === "fiche");
+      card = `<div class="day"><div class="dayhead"><div><span class="eyebrow">Séance du jour · séance ${d.n}</span><h2>${d.exam ? "Jour d'examen" : hasFiche ? "Lis le rappel, puis " + practiceCount + " exos dans l'ordre que tu veux" : practiceCount + " exos, dans l'ordre que tu veux"}</h2></div><span class="muted">${done} / ${steps.length} fait${done > 1 ? "s" : ""}</span></div>
         <div class="ph-track" style="margin:0"><i style="width:${Math.round((100 * done) / steps.length)}%"></i></div>
         <div class="dsteps">${steps.map(row).join("")}${recallRow}</div>
         ${all ? `<div class="dunlock"><span>Séance ${d.n} terminée. Bravo, une de plus.</span><button class="pill sm" id="nextDay">Voir la séance suivante</button></div>`
-          : `<p class="muted" style="margin:0;font-size:14px">${d.exam ? "L'étape est cochée quand tu termines l'examen (Finish test)." : "Un exo est coché uniquement à " + RULE_SUCCESS_SCORE_THRESHOLD + "/100 ou plus. Une fiche ou le corrigé aide à réviser, mais ne remplace pas la réussite."} La séance suivante apparaît quand tout est coché, peu importe le jour.</p>`}</div>`;
+          : `<p class="muted" style="margin:0;font-size:14px">${d.exam ? "L'étape est cochée quand tu termines l'examen (Finish test)." : "Une réussite reste à " + RULE_SUCCESS_SCORE_THRESHOLD + "/100. Si tu bloques, mets l'exo de côté : il ne sera pas validé et reviendra en révision. La séance suivante apparaît quand tout est fait ou mis de côté."}</p>`}</div>`;
     }
     const nOk = Object.keys(CAT.tasks).filter((id) => statusOf(id) === "ok").length;
-    view().innerHTML = `<section class="ws on"><div class="pband"><div class="wrap hero2"><h1 class="ptitle">Bonjour AB</h1><p class="lead">Ta séance du jour t'attend : 4 exos, tu découvres chacun en l'ouvrant. Le reste du site est libre, à côté.</p></div></div>
+    view().innerHTML = `<section class="ws on"><div class="pband"><div class="wrap hero2"><h1 class="ptitle">Bonjour AB</h1><p class="lead">Ta séance du jour t'attend : jusqu'à 3 nouveaux exos et un rappel. Si un exo te bloque, tu peux le mettre de côté et continuer.</p></div></div>
       <div class="wrap"><div class="sect">${card}
         <h2 class="h2s">Ou pratique librement</h2>
         <div class="doors">
@@ -761,6 +824,7 @@
           <a class="door" href="#fiches"><span class="ic">Aa</span><h3>Fiches</h3><p>Le résumé de chaque langage : syntaxe, exemples courts, pièges, et les exos liés.</p><span class="go">Voir les fiches →</span></a>
         </div></div></div></section>`;
     const nb = $("#nextDay"); if (nb) nb.onclick = () => { advanceDay(); renderHome(); window.scrollTo(0, 0); };
+    $$("[data-defer-day]").forEach((b) => (b.onclick = () => deferDayStep(b.dataset.deferDay)));
   }
 
   /* ============================================================ v2 : Pratiquer */
@@ -1414,7 +1478,8 @@
       const howOpen = exo && !W.recognition && P.howto !== false;
       const how = t.howto && !(exo && W.recognition) ? `<details class="howto"${howOpen ? " open" : ""}><summary>Comment faire, exactement <span>(en français : où écrire, quoi renvoyer, ce que tu dois voir)</span></summary>${t.howto}</details>` : "";
       const badge = exo && !W.recognition ? patternBadge(t.id) : "";
-      p.innerHTML = `<h2>${W.mode === "exam" ? "Task " + (W.cur + 1) + " · " : ""}${esc(t.name)}</h2>` + badge + how + t.desc + extra;
+      const coach = exo && !W.recognition ? pythonCoachHtml(t.id) : "";
+      p.innerHTML = `<h2>${W.mode === "exam" ? "Task " + (W.cur + 1) + " · " : ""}${esc(t.name)}</h2>` + badge + coach + how + t.desc + extra;
       $$("[data-h]", p).forEach((b) => (b.onclick = () => { const a = W.hints[W.cur] || (W.hints[W.cur] = []); const k = +b.dataset.h; if (!a.includes(k)) a.push(k); saveSoon(); updateSolutionButton(t.id); renderPaper(); }));
       const hw = $("details.howto", p); if (hw && exo) hw.ontoggle = () => { P.howto = hw.open; persist(); };
       const fr = $("[data-fr]", p); if (fr) fr.onclick = () => { W.fr = !W.fr; renderPaper(); };
@@ -1879,7 +1944,7 @@
     const next = L.find((d) => dsaDone(d) < d.exos.length);
     view().innerHTML = `<section class="ws on">${band("DSA", `<p class="lead" style="padding-bottom:28px">Les 13 patterns que tout informaticien doit connaître, reliés au data engineering. Chaque pattern : une fiche, un exemple guidé, les pièges, puis 2 exos vérifiés. Rythme conseillé : un pattern par semaine, dans un créneau de 30 min.</p>`, bib("dsa"))}
       <div class="wrap"><div class="sect">
-        <div class="card" style="margin-bottom:20px"><div class="btnrow" style="justify-content:space-between"><div><b>${done} pattern${done > 1 ? "s" : ""} sur ${L.length} maîtrisé${done > 1 ? "s" : ""}</b><br><span class="muted">Un pattern est maîtrisé quand ses 2 exos ont au moins 80/100.</span></div>${next ? `<a class="pill" href="#dsa-${next.id}">Continuer : ${esc(next.title)}</a>` : ""}</div></div>
+        <div class="card" style="margin-bottom:20px"><div class="btnrow" style="justify-content:space-between"><div><b>${done} pattern${done > 1 ? "s" : ""} sur ${L.length} maîtrisé${done > 1 ? "s" : ""}</b><br><span class="muted">Le badge « maîtrisé » demande 80/100 sur les 2 exos; c'est un indicateur, pas un prérequis pour avancer dans la séance du jour.</span></div>${next ? `<a class="pill" href="#dsa-${next.id}">Continuer : ${esc(next.title)}</a>` : ""}</div></div>
         <div class="grid3">${L.map((d, i) => {
           const n = dsaDone(d);
           return `<div class="ex"><span class="src">Pattern ${i + 1}</span><h3>${esc(d.title)}</h3><span class="muted">${esc(d.why)}</span>${n ? `<span class="done-badge">${n === d.exos.length ? "✓ maîtrisé" : n + " exo sur " + d.exos.length + " réussi"}</span>` : ""}<a class="pill sm" href="#dsa-${d.id}">Ouvrir</a></div>`;
@@ -1896,6 +1961,13 @@
       <div class="wrap"><div class="sect learn"><aside class="toc"><span class="lbl">Patterns DSA</span>${toc}</aside>
       <div class="panel lesson"><span class="chip">Pattern ${i + 1} sur ${L.length} · Python</span>
         <div class="reveal" style="margin-top:14px"><b>En data engineering :</b> ${esc(d.de)}</div>
+        <div class="dsaguide"><h3>Comment apprendre et réutiliser cette fiche</h3>
+          <ol><li>Repère un signal dans l'énoncé et explique pourquoi il correspond à ce pattern.</li>
+          <li>Trace l'exemple avec une petite entrée : note l'état de la structure à chaque étape.</li>
+          <li>Cache le code et reconstruis les étapes de mémoire; cherche à comprendre l'invariant, pas à réciter les lignes.</li>
+          <li>Essaie le premier exercice sans te presser. Pour le second, explique ce qui reste identique et ce que la nouvelle consigne change.</li></ol>
+          <p>Les 80/100 servent à mesurer la réussite et le badge de maîtrise; ils ne bloquent pas ta séance quotidienne. Si l'exercice du jour te résiste, mets-le de côté depuis l'Accueil : il reviendra en révision.</p>
+        </div>
         <h2 style="font-size:28px;margin:18px 0 10px">La fiche</h2>
         <ul>${d.body.map((x) => `<li>${x}</li>`).join("")}</ul>
         <h3 style="margin-top:18px">Exemple guidé</h3><p class="muted" style="margin:0 0 8px">Lis-le, puis réécris-le de mémoire sur papier avant de faire les exos.</p>${codeBlock(d.code)}

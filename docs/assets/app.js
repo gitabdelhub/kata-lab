@@ -5,6 +5,7 @@
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const E = window.KataEngines;
   const PT = window.KataPatterns;
+  const KS = window.KataSession;
   const esc = (s) => String(s === undefined || s === null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const dec = (b) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), (c) => c.charCodeAt(0))));
   const LANG = { pyspark: "PySpark", sql: "PostgreSQL", python: "Python 3" };
@@ -16,18 +17,16 @@
   const RULE_NOTE_NOT_CLOSE_ENABLED = true;
   const RULE_STREAK_SUBMISSION_ENABLED = true;
   const RULE_STRICT_EXAM_LOCK_ENABLED = true;
-  const RULE_WEEKLY_EXAM_RECALL_ENABLED = true;
   const RULE_ACTIVE_MINUTES_THRESHOLD = 10;
   const RULE_SUCCESS_SCORE_THRESHOLD = 80;
   const RULE_EXAM_RECALL_SCORE_THRESHOLD = 80;
-  const RULE_EXAM_RECALL_DAY = 0;
   const RULE_ACTIVE_MS_THRESHOLD = RULE_ACTIVE_MINUTES_THRESHOLD * 60 * 1000;
 
   /* ============================================================ stockage */
   const LS = "kata.v1", LSA = "kata.attempt";
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
   const save = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
-  const P0 = () => ({ v: 1, done: {}, sessCount: 0, cur: null, cards: {}, tasks: {}, exams: {}, review: [], deferredTasks: {}, errors: {}, notes: {}, days: [], ump: false, dur: 70, live: [], v2: 1, solSeen: {}, day: null, dayN: 1, tnotes: {}, antiRules: { startedAt: null }, examRecall: { week: null, active: null }, patterns: PT.createState() });
+  const P0 = () => ({ v: 1, done: {}, sessCount: 0, cur: null, cards: {}, tasks: {}, exams: {}, review: [], deferredTasks: {}, errors: {}, notes: {}, days: [], ump: false, dur: 70, live: [], v2: 1, solSeen: {}, day: null, dayN: 1, tnotes: {}, antiRules: { startedAt: null }, examQueue: [], examRecall: { week: null, active: null }, patterns: PT.createState() });
   const savedKata = load(LS, null);
   let P = Object.assign(P0(), savedKata || {});
   // Sauvegarde pré-migration : uniquement si des progrès existaient déjà sans patterns.
@@ -394,7 +393,7 @@
     const sec = (n, t, body) => `<div class="card guide-sec"><span class="eyebrow">${n}</span><h3 style="margin:4px 0 10px">${t}</h3>${body}</div>`;
     view().innerHTML = `<section class="ws on">${band("Mode d'emploi", `<p class="lead" style="padding-bottom:28px">Kata Lab en 2 minutes : une séance par jour, et trois espaces libres à côté.</p>`)}
       <div class="wrap"><div class="sect guide">
-        ${sec("1", "Chaque jour : la séance sur l'Accueil", `<p>L'Accueil propose jusqu'à 3 nouveaux exos (SQL, PySpark et Python) et un rappel : une fiche ou un exo à refaire. L'ordre change à chaque séance. Un exo est réussi à ${RULE_SUCCESS_SCORE_THRESHOLD}/100 ou plus; si tu bloques, « Mettre de côté » te laisse avancer sans le valider, et l'exo revient en révision. Un examen déjà passé peut aussi apparaître séparément : il est facultatif. Toutes les 7 séances, la séance du jour est un examen complet.</p><div class="btnrow"><a class="pill" href="#accueil">Ma séance</a></div>`)}
+        ${sec("1", "Chaque jour : la séance sur l'Accueil", `<p>L'Accueil propose 3 exos : un SQL, un PySpark et un Python. Les révisions dues prennent la place d'un nouvel exo dans leur langage. L'ordre de chaque langage est conservé : un exo mis de côté garde sa place et revient à la séance suivante, sans sauter au suivant. Un exo est réussi à ${RULE_SUCCESS_SCORE_THRESHOLD}/100 ou plus. L'« Examen à refaire » est une ligne facultative à part : les examens ratés forment une file d'attente, et dès que tu en réussis un, le suivant apparaît. Toutes les 7 séances, la séance du jour est un examen complet, avec l'examen à refaire à côté.</p><div class="btnrow"><a class="pill" href="#accueil">Ma séance</a></div>`)}
         ${sec("2", "Pratiquer", `<p>Tous les exos dans une liste, dans l'ordre conseillé. Filtre par langage, thème ou statut (À faire, Réussi, À refaire), ou cherche un mot comme « Window ».</p>`)}
         ${sec("3", "Examens", `<p>${CAT.exams.filter((e) => !e.mini).length} examens au format du test : 4 tasks, 70 minutes, chaque task notée sur 100, avec PySpark, SQL et Python dans chacun. Le chrono est strict et aucun temps n'est conseillé par task : tu gères ton temps. Après l'examen, l'analyse guidée te montre le corrigé de chaque task.</p>`)}
         ${sec("4", "Fiches", `<p>Le résumé de SQL, PySpark et Python : syntaxe, exemple court, piège, et les exos liés. Dans chaque exo, un lien ouvre la bonne partie de la fiche dans un nouvel onglet.</p>`)}
@@ -485,19 +484,8 @@
   const FI = () => window.KATA_FICHES || {};
   let EXAM_OF = {}, RANK = {}, QUEUE = {};
   const LORD = { sql: 0, pyspark: 1, python: 2 };
-  // File Python, par marches (7 nov : AB se sentait perdu, la file sautait des bases au niveau examen)
-  const PY_ORDER = [
-    // Marche 1 : chaînes, dict, set, comparer au précédent, trier
-    "p1m8", "bp08", "d01", "bp02", "g01", "d02", "d12", "bp01", "d04", "d03", "p1x8", "bp07", "d11", "g03",
-    // Marche 2 : grilles, fenêtres, piles, recherche binaire
-    "bp03", "bp04", "bp05", "d05", "d06", "d07", "d08", "d09", "bp06", "bp10", "d10",
-    // Marche 3 : récursion, listes chaînées, arbres, tas, glouton
-    "d17", "d15", "d16", "d18", "d13", "d14", "d19", "d20", "d25",
-    // Marche 4 : graphes, programmation dynamique, trie
-    "d21", "d22", "d23", "d24", "d26",
-    // Marche 5 : niveau du test (API, ingestion, simulations longues)
-    "e10t4", "e12t4", "e13t4", "e14t4", "e15t4", "e11t4", "bp09", "e17t4", "e16t4", "e18t4", "e08t4", "e09t4", "h17t4", "h18t4",
-  ];
+  // File Python, par marches. L'ordre est défini dans session.js et vérifié par les tests.
+  const PY_ORDER = KS.PY_ORDER;
   // Exo Python (pas en examen) : on commence par écrire ses étapes en commentaires, à la main sur l'exemple
   const PY_PLAN = (ind) => [
     "Avant de coder (3 min), à la main sur l'exemple :",
@@ -651,71 +639,51 @@
   const isDoneTask = (id) => (P.tasks[id] && P.tasks[id].best >= RULE_SUCCESS_SCORE_THRESHOLD) || !!(P.solSeen || {})[id];
   // Les nouvelles fiches ne ferment plus un exo raté. Les fiches écrites avant cette règle restent reconnues.
   const isClosedTask = (id) => isDoneTask(id) || (RULE_NOTE_NOT_CLOSE_ENABLED ? hasLegacyNote(id) : hasNote(id));
-  function nextOf(lang, taken) {
-    P.deferredTasks = P.deferredTasks || {};
-    return QUEUE[lang].find((id) => !isClosedTask(id) && !taken.includes(id)
-      && !(Number.isFinite(P.deferredTasks[id]) && P.deferredTasks[id] > P.sessCount)) || null;
-  }
   function nextExam() { return CAT.exams.find((e) => !((P.exams[e.id] || {}).hist || []).length) || null; }
-  function examRecallWeekKey(date) {
-    const sunday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() - RULE_EXAM_RECALL_DAY + 7) % 7));
-    return sunday.getFullYear() + "-" + pad(sunday.getMonth() + 1) + "-" + pad(sunday.getDate());
+  /* File d'attente des examens ratés : un seul affiché, le suivant arrive dès que
+     l'examen en tête est réussi. Un échec le laisse en tête. */
+  function ensureExamQueue() {
+    const previous = Array.isArray(P.examQueue) ? P.examQueue : [];
+    let queue = KS.buildExamQueue(
+      CAT.exams,
+      (eid) => ((P.exams[eid] || {}).hist || []),
+      previous,
+      RULE_EXAM_RECALL_SCORE_THRESHOLD
+    );
+    // Migration douce : l'examen de l'ancien rappel du dimanche reste en tête.
+    const legacy = P.examRecall && typeof P.examRecall.active === "string" ? P.examRecall.active : null;
+    if (legacy && queue.includes(legacy) && queue[0] !== legacy) {
+      queue = [legacy].concat(queue.filter((id) => id !== legacy));
+    }
+    if (JSON.stringify(queue) !== JSON.stringify(previous)) {
+      P.examQueue = queue;
+      persist();
+    } else {
+      P.examQueue = queue;
+    }
+    return queue;
   }
-  function validExamRecallState() {
-    const state = P.examRecall;
-    return state && typeof state === "object" && !Array.isArray(state)
-      && (state.week === null || (typeof state.week === "string" && /^\d{4}-\d{2}-\d{2}$/.test(state.week)))
-      && (state.active === null || (typeof state.active === "string" && !!exam(state.active)))
-      ? state : null;
-  }
-  function weakExamForRecall() {
-    const candidates = CAT.exams.map((e, index) => {
-      const hist = (P.exams[e.id] || {}).hist;
-      const latest = Array.isArray(hist) ? hist[hist.length - 1] : null;
-      const scores = latest && latest.scores;
-      if (!Array.isArray(scores) || scores.length !== e.tasks.length
-        || scores.some((score) => typeof score !== "number" || !Number.isFinite(score) || score < 0 || score > 100)
-        || scores.every((score) => score >= RULE_EXAM_RECALL_SCORE_THRESHOLD)) return null;
-      return { exam: e, index, average: scores.reduce((sum, score) => sum + score, 0) / scores.length };
-    }).filter(Boolean);
-    candidates.sort((a, b) => a.average - b.average || a.index - b.index);
-    return candidates.length ? candidates[0].exam : null;
-  }
-  function scheduledExamRecall() {
-    if (!RULE_WEEKLY_EXAM_RECALL_ENABLED) return null;
-    const state = validExamRecallState();
-    if (!state) return null;
-    if (state.active) return exam(state.active);
-    const week = examRecallWeekKey(new Date());
-    if (state.week === week) return null;
-    const candidate = weakExamForRecall();
-    state.week = week;
-    state.active = candidate ? candidate.id : null;
-    persist();
-    return candidate;
+  function nextExamRetry() {
+    const queue = ensureExamQueue();
+    return queue.length ? exam(queue[0]) : null;
   }
   function makeDay(n) {
-    const at = Date.now();
+    const closed = new Set(Object.keys(CAT.tasks).filter(isClosedTask));
+    const attempts = {};
+    Object.keys(P.tasks).forEach((id) => { attempts[id] = (P.tasks[id] || {}).n || 0; });
     const e = nextExam();
-    if (n % 7 === 0 && e) return { n, at, exam: e.id, h0: 0, items: [] };
-    const items = [], taken = [];
-    const FB = { sql: ["pyspark", "python"], pyspark: ["python", "sql"], python: ["pyspark", "sql"] };
-    for (const want of ["sql", "pyspark", "python"]) {
-      let id = nextOf(want, taken);
-      for (const f of FB[want]) if (!id) id = nextOf(f, taken);
-      if (id) { taken.push(id); items.push({ id, want }); }
-    }
-    for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
-    if (!items.length) return e ? { n, at, exam: e.id, h0: 0, items: [] } : { n, at, end: true, items: [] };
-    const due = P.review.filter((r) => r.due <= P.sessCount && !taken.includes(r.task) && CAT.tasks[r.task]).sort((a, b) => a.due - b.due)[0];
-    let rev;
-    if (due) rev = { kind: "redo", id: due.task, n0: (P.tasks[due.task] || {}).n || 0 };
-    else {
-      const base = (items.find((i) => CAT.tasks[i.id].lang === "pyspark") || items[0]).id;
-      const s = ficheSecFor(base);
-      rev = s ? { kind: "fiche", lang: s.lang, sec: s.id, read: false } : null;
-    }
-    return { n, at, items, rev, shuf: 1 };
+    return KS.planDay({
+      dayN: n,
+      sessCount: P.sessCount,
+      queues: QUEUE,
+      tasks: CAT.tasks,
+      closed,
+      review: P.review,
+      taskAttempts: attempts,
+      nextExamId: e ? e.id : null,
+      threshold: RULE_SUCCESS_SCORE_THRESHOLD,
+      at: Date.now(),
+    });
   }
   function dayStepDone(st) {
     if (st.kind === "exo") return isClosedTask(st.id) || !!(P.day && P.day.skipped && P.day.skipped[st.id]);
@@ -726,7 +694,6 @@
         || ((P.solSeen || {})[st.id] || 0) > P.day.at
         || (!RULE_NOTE_NOT_CLOSE_ENABLED && ((P.ended || {})[st.id] || 0) > P.day.at && hasNote(st.id));
     }
-    if (st.kind === "fiche") return !!P.day.rev.read;
     if (st.kind === "exam") return (((P.exams[st.id] || {}).hist || []).filter((h) => (h.ts || 0) >= P.day.at)).length > 0;
     return false;
   }
@@ -738,7 +705,8 @@
     d.skipped = d.skipped || {};
     d.skipped[id] = true;
     P.deferredTasks = P.deferredTasks || {};
-    P.deferredTasks[id] = P.sessCount + INTERVALS[0] + 1;
+    // Il garde sa place : il sera reproposé dès la séance suivante.
+    P.deferredTasks[id] = P.sessCount + 1;
     const item = P.review.find((r) => r.task === id);
     if (item) { item.stage = 0; item.due = P.sessCount + INTERVALS[0]; }
     else P.review.push({ task: id, stage: 0, due: P.sessCount + INTERVALS[0] });
@@ -748,14 +716,14 @@
   function daySteps() {
     const d = P.day;
     if (d.exam) return [{ kind: "exam", id: d.exam }];
-    const s = d.items.map((i) => ({ kind: "exo", id: i.id, want: i.want }));
-    // Le rappel de cours passe en premier : on le lit avant d'attaquer les exos
-    if (d.rev) { if (d.rev.kind === "redo") s.push({ kind: "redo", id: d.rev.id, n0: d.rev.n0 }); else s.unshift({ kind: "fiche", lang: d.rev.lang, sec: d.rev.sec }); }
-    return s;
+    return d.items.map((i) => i.kind === "redo"
+      ? { kind: "redo", id: i.id, want: i.want, n0: Number.isFinite(i.n0) ? i.n0 : ((P.tasks[i.id] || {}).n || 0) }
+      : { kind: "exo", id: i.id, want: i.want });
   }
   function ensureDay() {
     if (!P.dayN) P.dayN = 1;
     if (!P.day) { P.day = makeDay(P.dayN); persist(); }
+    else if (P.day.v !== 3) { P.day = KS.migrateDay(P.day, CAT.tasks); persist(); }
     if (P.day.items && P.day.items.length > 1 && !P.day.shuf) {
       const it = P.day.items;
       for (let i = it.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [it[i], it[j]] = [it[j], it[i]]; }
@@ -776,8 +744,8 @@
 
   function renderHome() {
     const d = ensureDay();
-    const recall = scheduledExamRecall();
-    const recallRow = recall ? `<div class="dstep"><span class="ck">↻</span><div class="t"><b>Examen à refaire</b><small>Facultatif · rappel du dimanche · ${esc(recall.title.replace("Practice Assessment · ", ""))} · à refaire jusqu'à ${RULE_EXAM_RECALL_SCORE_THRESHOLD}/100 sur chaque task dans une même tentative</small></div><a class="pill sm" href="#exam-review-${recall.id}">${attemptFor("exam", recall.id) ? "Reprendre" : "Refaire"}</a></div>` : "";
+    const recall = nextExamRetry();
+    const recallRow = recall ? `<div class="dstep"><span class="ck">↻</span><div class="t"><b>Examen à refaire</b><small>Facultatif · disponible quand tu veux · ${esc(recall.title.replace("Practice Assessment · ", ""))} · réussi quand chaque task atteint ${RULE_EXAM_RECALL_SCORE_THRESHOLD}/100 dans une même tentative. Le suivant apparaît aussitôt.</small></div><a class="pill sm" href="#exam-review-${recall.id}">${attemptFor("exam", recall.id) ? "Reprendre" : "Refaire"}</a></div>` : "";
     let card;
     if (d.end) {
       card = `<div class="day"><div class="dayhead"><div><span class="eyebrow">Séance ${d.n}</span><h2>Tu as fini tous les exos et tous les examens.</h2></div></div><p class="muted" style="margin:0">Pour rester prêt : refais un examen par semaine et les exos marqués « À refaire » dans Pratiquer.</p>${recallRow ? `<div class="dsteps">${recallRow}</div>` : ""}<div class="btnrow"><a class="pill sm" href="#examens">Examens</a><a class="pill sm ghost" href="#pratiquer">Pratiquer</a></div></div>`;
@@ -788,34 +756,29 @@
       const row = (st) => {
         const ok = dayStepDone(st);
         const skipped = (st.kind === "exo" || st.kind === "redo") && P.day.skipped && P.day.skipped[st.id] && !isClosedTask(st.id);
-        if (st.kind !== "exam" && st.kind !== "fiche") exoN++;
+        if (st.kind !== "exam") exoN++;
         let lab, sub, href, btn;
         if (st.kind === "exam") {
           const e = exam(st.id);
           lab = "Examen"; sub = `${e.tasks.length} tasks · ${e.mini ? e.minutes : P.dur || 70} min · chrono strict`; href = "#exam-" + st.id; btn = attemptFor("exam", st.id) ? "Reprendre" : "Commencer l'examen";
-        } else if (st.kind === "fiche") {
-          const sec = ((FI()[st.lang] || {}).secs || []).find((x) => x.id === st.sec);
-          lab = "Rappel de cours"; sub = ({ pyspark: "PySpark", sql: "SQL", python: "Python" }[st.lang] || st.lang) + (sec ? " · " + sec.t : ""); href = "#fiche-" + st.lang + "-" + st.sec; btn = "Lire";
         } else {
-          const t = CAT.tasks[st.id];
           lab = "Exo " + exoN;
-          sub = skipped ? "Mis de côté · revient en révision" : "";
+          sub = skipped ? "Mis de côté · garde sa place, revient à la séance suivante" : st.kind === "redo" ? "Révision · à refaire sans corrigé" : "";
           href = "#exo-" + st.id; btn = attemptFor("exo", st.id) ? "Reprendre" : st.kind === "redo" ? "Refaire" : "Ouvrir l'exo";
         }
         const canDefer = !ok && (st.kind === "exo" || st.kind === "redo");
-        return `<div class="dstep ${ok ? "done" : ""} ${skipped ? "deferred" : ""}"><span class="ck">${skipped ? "↻" : ok ? "✓" : st.kind === "exam" ? "E" : st.kind === "fiche" ? "📖" : exoN}</span><div class="t"><b>${lab}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</div><div class="dstep-actions"><a class="pill sm ${ok ? "ghost" : ""}" href="${href}">${ok ? "Revoir" : btn}</a>${canDefer ? `<button class="pill sm ghost" data-defer-day="${esc(st.id)}">Mettre de côté</button>` : ""}</div></div>`;
+        return `<div class="dstep ${ok ? "done" : ""} ${skipped ? "deferred" : ""}"><span class="ck">${skipped ? "↻" : ok ? "✓" : st.kind === "exam" ? "E" : exoN}</span><div class="t"><b>${lab}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</div><div class="dstep-actions"><a class="pill sm ${ok ? "ghost" : ""}" href="${href}">${ok ? "Revoir" : btn}</a>${canDefer ? `<button class="pill sm ghost" data-defer-day="${esc(st.id)}">Mettre de côté</button>` : ""}</div></div>`;
       };
       const all = done === steps.length;
       const practiceCount = steps.filter((st) => st.kind === "exo" || st.kind === "redo").length;
-      const hasFiche = steps.some((st) => st.kind === "fiche");
-      card = `<div class="day"><div class="dayhead"><div><span class="eyebrow">Séance du jour · séance ${d.n}</span><h2>${d.exam ? "Jour d'examen" : hasFiche ? "Lis le rappel, puis " + practiceCount + " exos dans l'ordre que tu veux" : practiceCount + " exos, dans l'ordre que tu veux"}</h2></div><span class="muted">${done} / ${steps.length} fait${done > 1 ? "s" : ""}</span></div>
+      card = `<div class="day"><div class="dayhead"><div><span class="eyebrow">Séance du jour · séance ${d.n}</span><h2>${d.exam ? "Jour d'examen" : practiceCount + " exos, dans l'ordre que tu veux"}</h2></div><span class="muted">${done} / ${steps.length} fait${done > 1 ? "s" : ""}</span></div>
         <div class="ph-track" style="margin:0"><i style="width:${Math.round((100 * done) / steps.length)}%"></i></div>
         <div class="dsteps">${steps.map(row).join("")}${recallRow}</div>
         ${all ? `<div class="dunlock"><span>Séance ${d.n} terminée. Bravo, une de plus.</span><button class="pill sm" id="nextDay">Voir la séance suivante</button></div>`
-          : `<p class="muted" style="margin:0;font-size:14px">${d.exam ? "L'étape est cochée quand tu termines l'examen (Finish test)." : "Une réussite reste à " + RULE_SUCCESS_SCORE_THRESHOLD + "/100. Si tu bloques, mets l'exo de côté : il ne sera pas validé et reviendra en révision. La séance suivante apparaît quand tout est fait ou mis de côté."}</p>`}</div>`;
+          : `<p class="muted" style="margin:0;font-size:14px">${d.exam ? "L'étape est cochée quand tu termines l'examen (Finish test). L'examen à refaire reste facultatif, à côté." : "Une réussite reste à " + RULE_SUCCESS_SCORE_THRESHOLD + "/100. Si tu bloques, mets l'exo de côté : il ne sera pas validé, mais il garde sa place et revient à la séance suivante. La séance suivante apparaît quand tout est fait ou mis de côté."}</p>`}</div>`;
     }
     const nOk = Object.keys(CAT.tasks).filter((id) => statusOf(id) === "ok").length;
-    view().innerHTML = `<section class="ws on"><div class="pband"><div class="wrap hero2"><h1 class="ptitle">Bonjour AB</h1><p class="lead">Ta séance du jour t'attend : jusqu'à 3 nouveaux exos et un rappel. Si un exo te bloque, tu peux le mettre de côté et continuer.</p></div></div>
+    view().innerHTML = `<section class="ws on"><div class="pband"><div class="wrap hero2"><h1 class="ptitle">Bonjour AB</h1><p class="lead">Ta séance du jour t'attend : 3 exos, dont les révisions dues. Si un exo te bloque, mets-le de côté : il garde sa place et revient à la séance suivante.</p></div></div>
       <div class="wrap"><div class="sect">${card}
         <h2 class="h2s">Ou pratique librement</h2>
         <div class="doors">
@@ -1004,7 +967,7 @@
   function wipeExam(eid) {
     const e = exam(eid); if (!e) return;
     if (!confirm("Effacer « " + e.title.replace("Practice Assessment · ", "") + " » ? Ses notes, ta tentative en cours et ses tasks à refaire seront effacées. Tout le reste est gardé.")) return;
-    delete P.exams[eid]; delete P.notes[eid]; wipeTasks(e.tasks); wipeAttempt("exam:" + eid); persist(); route();
+    delete P.exams[eid]; delete P.notes[eid]; wipeTasks(e.tasks); wipeAttempt("exam:" + eid); ensureExamQueue(); persist(); route();
   }
   function wipeExo(tid) {
     if (!confirm("Effacer « " + (TITLE[tid] || tid) + " » ? Ses notes, ta tentative en cours et sa place dans les exos à refaire seront effacées. Tout le reste est gardé.")) return;
@@ -1733,13 +1696,8 @@
     const e = P.exams[eid] || (P.exams[eid] = { hist: [] });
     e.hist.push({ at: today(), ts: Date.now(), scores, strict: W.clock && W.clock.mode === "strict", min: W.clock && W.clock.baseMin, restarted: !!restarted, mini: !!exam(eid).mini });
     e.hist = e.hist.slice(-30);
-    const recall = validExamRecallState();
-    if (RULE_WEEKLY_EXAM_RECALL_ENABLED && recall && recall.active === eid
-      && scores.length === exam(eid).tasks.length
-      && scores.every((score) => typeof score === "number" && Number.isFinite(score) && score >= RULE_EXAM_RECALL_SCORE_THRESHOLD)) {
-      recall.active = null;
-      recall.week = examRecallWeekKey(new Date());
-    }
+    // Met à jour la file : l'examen réussi sort, l'examen raté reste ou entre.
+    ensureExamQueue();
     persist();
   }
   function finishScreen(timeUp) {
@@ -1857,9 +1815,13 @@
   /* ============================================================ barre de séance + routage */
   function renderSessbar(asm) {
     const bar = $("#sessbar");
-    bar.hidden = !P.cur || asm;
+    // La séance guidée est une ancienne fonctionnalité : la barre ne s'affiche
+    // que si on est réellement sur une de ses étapes, pas sur l'Accueil.
+    const onSessionStep = !!P.cur && inSessionStep((location.hash || "#").slice(1));
+    bar.hidden = !P.cur || asm || !onSessionStep;
     if (!P.cur) return;
     const s = findSession(P.cur.id);
+    if (!s) { bar.hidden = true; return; }
     $("#sdots").innerHTML = s.steps.map((_, i) => `<i class="${i <= P.cur.step ? "on" : ""}"></i>`).join("");
     $("#stxt").textContent = "Séance " + (s.si + 1) + " · Étape " + (P.cur.step + 1) + " sur " + s.steps.length + " : " + s.steps[P.cur.step].title;
     const here = inSessionStep((location.hash || "#").slice(1));
@@ -2230,6 +2192,7 @@
     TITLE = Object.fromEntries(Object.entries(CAT.tasks).map(([k, v]) => [k, v.name]));
     PT.seedFromLegacy(P, CAT);
     buildOrder();
+    ensureExamQueue();
     seedMethodCards(); persist();
     bindWorkspace();
     bindSplitters();

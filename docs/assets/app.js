@@ -1265,6 +1265,40 @@
       else W.drafts[W.cur] = cm.getValue();
       saveSoon();
     });
+
+    // Un clic qui glisse de deux ou trois pixels (trackpad, souris capricieuse)
+    // crée une sélection minuscule, souvent invisible. La frappe suivante
+    // remplace alors la lettre voisine au lieu de s'insérer, et Retour arrière
+    // efface la mauvaise lettre. On recolle le curseur quand le clic n'a pas
+    // vraiment glissé. Les double-clics, triple-clics et Maj+clic sont gardés.
+    const wrapEl = cm.getWrapperElement();
+    let downAt = null;
+    wrapEl.addEventListener("mousedown", (e) => {
+      downAt = (e.button === 0 && e.detail <= 1 && !e.shiftKey)
+        ? { x: e.clientX, y: e.clientY } : null;
+    }, true);
+    wrapEl.addEventListener("mouseup", (e) => {
+      const d = downAt; downAt = null;
+      if (!d || e.button !== 0 || e.detail > 1 || e.shiftKey) return;
+      if (Math.abs(e.clientX - d.x) > 4 || Math.abs(e.clientY - d.y) > 4) return;
+      setTimeout(() => {
+        if (cm.somethingSelected() && cm.getSelection().length <= 2) cm.setCursor(cm.getCursor("head"));
+      }, 0);
+    }, true);
+
+    // CodeMirror mesure la police et la géométrie une seule fois. Si la police
+    // arrive ensuite, ou si la zone change de taille (horloge, zoom, panneaux),
+    // le clic et le curseur peuvent dériver d'un cran. On remesure quand les
+    // polices sont prêtes, quand la zone change de taille et au focus.
+    const remeasure = () => { if (cm) cm.refresh(); };
+    if (document.fonts) {
+      if (document.fonts.ready) document.fonts.ready.then(remeasure);
+      if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", remeasure);
+    }
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(remeasure).observe(wrapEl); } catch (_) {}
+    }
+    cm.on("focus", remeasure);
   }
   /* tasks « projet » : plusieurs fichiers de code, rangés dans une seule chaîne avec des marqueurs */
   const PMARK = /^# ==== (.+?) ====$/;

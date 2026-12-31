@@ -484,8 +484,8 @@
   const FI = () => window.KATA_FICHES || {};
   let EXAM_OF = {}, RANK = {}, QUEUE = {};
   const LORD = { sql: 0, pyspark: 1, python: 2 };
-  // File Python, par marches. L'ordre est défini dans session.js et vérifié par les tests.
-  const PY_ORDER = KS.PY_ORDER;
+  // Files SQL, PySpark et Python, par marches : ordre défini dans session.js et vérifié par les tests.
+  const ORDERS = { sql: KS.SQL_ORDER, pyspark: KS.SPARK_ORDER, python: KS.PY_ORDER };
   // Exo Python (pas en examen) : on commence par écrire ses étapes en commentaires, à la main sur l'exemple
   const PY_PLAN = (ind) => [
     "Avant de coder (3 min), à la main sur l'exemple :",
@@ -502,23 +502,13 @@
   function buildOrder() {
     EXAM_OF = {};
     CAT.exams.forEach((e, i) => e.tasks.forEach((t) => { if (!EXAM_OF[t]) EXAM_OF[t] = { id: e.id, i, mini: !!e.mini }; }));
-    const g = (id) => (/^p1m/.test(id) ? 0 : /^p1x/.test(id) ? 1 : /^p2x/.test(id) ? 2 : /^bs/.test(id) ? 3 : /^e\d/.test(id) ? 4 : /^(bp|d\d)/.test(id) ? 5 : 6);
-    const num = (id) => parseInt(id.replace(/\D/g, ""), 10) || 0;
+    // L'ordre conseillé vient de session.js (ORDERS). Un exo absent de la liste passe à la fin, par ordre alphabétique.
     ["sql", "pyspark", "python"].forEach((l) => {
-      const s = Object.keys(CAT.tasks).filter((id) => !EXAM_OF[id] && CAT.tasks[id].lang === l).sort((a, b) => g(a) - g(b) || num(a) - num(b));
-      const bp = s.filter((x) => /^bp/.test(x)), d = s.filter((x) => /^d\d/.test(x));
-      // g : questions rapportées du test BCG, en tête de file ; k : banque PySpark kursad-can, une sur deux avec les exos Kata Lab
-      const gq = s.filter((x) => /^g\d/.test(x)), kq = s.filter((x) => /^k\d/.test(x));
-      const base = s.filter((x) => !/^(bp|d\d|g\d|k\d)/.test(x)), rest = [];
-      for (let i = 0; i < Math.max(base.length, kq.length); i++) { if (base[i]) rest.push(base[i]); if (kq[i]) rest.push(kq[i]); }
-      const mix = [];
-      for (let i = 0; i < Math.max(bp.length, d.length); i++) { if (d[i]) mix.push(d[i]); if (bp[i]) mix.push(bp[i]); }
-      QUEUE[l] = gq.concat(rest, mix);
-      if (l === "python") {
-        // Python petit à petit : ordre fait à la main, des bases vers le niveau du test
-        const known = PY_ORDER.filter((id) => QUEUE.python.includes(id));
-        QUEUE.python = known.concat(QUEUE.python.filter((id) => !PY_ORDER.includes(id)));
-      }
+      const rank = new Map((ORDERS[l] || []).map((id, i) => [id, i]));
+      const pos = (id) => (rank.has(id) ? rank.get(id) : Number.MAX_SAFE_INTEGER);
+      QUEUE[l] = Object.keys(CAT.tasks)
+        .filter((id) => !EXAM_OF[id] && CAT.tasks[id].lang === l)
+        .sort((a, b) => pos(a) - pos(b) || a.localeCompare(b));
       const inExam = Object.keys(CAT.tasks).filter((id) => EXAM_OF[id] && CAT.tasks[id].lang === l).sort((a, b) => EXAM_OF[a].i - EXAM_OF[b].i || a.localeCompare(b));
       QUEUE[l].concat(inExam).forEach((id, i) => (RANK[id] = i));
     });
@@ -1138,12 +1128,12 @@
       <div class="card"><h3>Créer une nouvelle clé (5 minutes)</h3>
         <ol class="steps-guide">
           <li>Ouvre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> (connecté à ton compte <b>gitabdelhub</b>).</li>
-          <li><b>Token name</b> : <code>kata-lab</code>. <b>Expiration</b> : choisis la plus longue durée proposée (ou « No expiration » si GitHub la propose).</li>
+          <li><b>Token name</b> : <code>kata-lab</code>. <b>Expiration</b> : <b>30 jours</b> (90 jours maximum). Jamais « No expiration » : une clé qui fuit sans date d'expiration reste utilisable indéfiniment.</li>
           <li><b>Repository access</b> : <i>Only select repositories</i>, puis choisis <code>gitabdelhub/kata-lab</code>.</li>
           <li><b>Permissions</b>, partie <i>Repositories</i> : <code>Codespaces</code> = Read and write, <code>Codespaces lifecycle admin</code> = Read and write, <code>Codespaces metadata</code> = Read-only.</li>
           <li>Partie <i>Account</i> (si elle est proposée) : <code>Codespaces</code> = Read and write, <code>Codespaces user secrets</code> : rien.</li>
           <li>Clique <b>Generate token</b>, copie la clé, colle-la ci-dessus avec sa date d'expiration, puis <b>Enregistrer et tester</b>.</li>
-          <li>Ne l'envoie à personne. Si tu penses qu'elle a fuité : supprime-la sur GitHub et crée-en une autre.</li>
+          <li>Ne l'envoie à personne et ne la colle dans aucun autre site. Si tu penses qu'elle a fuité : supprime-la sur GitHub (<a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">tes tokens</a>) et crée-en une autre.</li>
         </ol></div>
       </div></div></section>`;
     const msg = (id, t, ok) => { const el = $("#" + id); el.textContent = t; el.className = ok === true ? "ok-t" : ok === false ? "ko-t" : "muted"; };

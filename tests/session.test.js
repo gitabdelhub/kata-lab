@@ -220,4 +220,47 @@ test("l'ordre Python place les exos du test après les bases DSA", () => {
   });
 });
 
+test("les ordres SQL, PySpark et Python couvrent exactement les exos hors examen, sans doublon", () => {
+  const examIds = new Set();
+  CAT.exams.forEach((e) => e.tasks.forEach((id) => examIds.add(id)));
+  const orders = { sql: KS.SQL_ORDER, pyspark: KS.SPARK_ORDER, python: KS.PY_ORDER };
+  Object.keys(orders).forEach((lang) => {
+    const expected = Object.keys(CAT.tasks).filter((id) => CAT.tasks[id].lang === lang && !examIds.has(id));
+    const got = orders[lang];
+    assert.strictEqual(got.length, expected.length, lang + " : nombre d'exos");
+    assert.strictEqual(new Set(got).size, got.length, lang + " : doublon");
+    expected.forEach((id) => assert.ok(got.includes(id), lang + " : " + id + " manque"));
+  });
+});
+
+test("l'ordre SQL va des agrégats aux fenêtres puis au niveau examen", () => {
+  const at = (id) => KS.SQL_ORDER.indexOf(id);
+  assert.strictEqual(KS.SQL_ORDER[0], "p1m6");
+  assert.ok(at("p1m6") < at("bs03"));
+  assert.ok(at("bs05") < at("p1x6"));
+  assert.ok(at("bs04") < at("p1x6"));
+  assert.ok(at("p1x6") < at("bs06"));
+  assert.ok(at("bs06") < at("e16t3"));
+});
+
+test("l'ordre PySpark commence par la banque k (bases) et finit par le niveau BCG", () => {
+  const at = (id) => KS.SPARK_ORDER.indexOf(id);
+  assert.strictEqual(KS.SPARK_ORDER[0], "k02");
+  assert.strictEqual(KS.SPARK_ORDER[KS.SPARK_ORDER.length - 1], "g07");
+  KS.SPARK_ORDER.forEach((id) => { if (/^k\d/.test(id)) assert.ok(at(id) < at("p1m1"), id + " doit précéder les réflexes"); });
+  assert.ok(at("p1m1") < at("p1x1"));
+  assert.ok(at("p1x1") < at("p2x1"));
+  assert.ok(at("p2x1") < at("e10t2"));
+  assert.ok(at("e10t2") < at("f16t1"));
+  assert.ok(at("f16t1") < at("g07"));
+});
+
+test("l'ordre Python suit les prérequis (pile après d07/d08, tri avant d12, grilles après la fenêtre glissante)", () => {
+  const at = (id) => KS.PY_ORDER.indexOf(id);
+  assert.ok(at("p1m8") < at("bp08"));
+  assert.ok(at("d07") < at("bp01") && at("d08") < at("bp01"));
+  assert.ok(at("d11") < at("d12"));
+  assert.ok(at("d06") < at("bp03"));
+});
+
 if (!process.exitCode) console.log("\n" + passed + " tests réussis.");

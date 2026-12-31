@@ -182,8 +182,10 @@ SESSIONS_P1.append({"id": "p1s9", "title": "Mini-examen", "steps": [
 # ---------------- Phase 2 : tasks au format examen, indices qui s'effacent ----------------
 # 6 semaines x 3 séances : A = PySpark (fichiers), B = SQL + Python (banques), C = examen complet (week-end)
 P2_SPARK = ["p2x1", "p2x2", "p2x3", "p2x4", "p2x5", "p2x6"]
-P2_SQL = ["bs03", "bs05", "bs04", "bs01", "bs07", "bs06"]
-P2_PY = ["bp08", "bp01", "bp02", "bp05", "bp07", "bp03"]
+# Même progression que les files de docs/assets/session.js (SQL_ORDER / PY_ORDER),
+# sans les exos déjà faits en Phase 1 : agrégats -> jointures -> fenêtres -> examen.
+P2_SQL = ["bs03", "bs07", "bs05", "bs04", "bs09", "bs08"]
+P2_PY = ["bp08", "bp02", "bp07", "bp01", "bp03", "bp04"]
 P2_EXAMS = ["e04", "e05", "e06", "e07", "e08", "e09"]
 REVIEW = {"type": "review", "title": "Révision éclair", "sub": "Cartes et exos ratés, de mémoire", "min": 5}
 

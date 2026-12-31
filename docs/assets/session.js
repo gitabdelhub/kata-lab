@@ -10,19 +10,63 @@
   const LANGS = ["sql", "pyspark", "python"];
   const DEFAULT_THRESHOLD = 80;
 
-  /* Ordre Python : des bases vers le niveau du test, par marches.
-     Toute la file est vérifiée par tests/session.test.js (53 exos, sans doublon). */
+  /* Ordre conseillé de chaque langage : des bases vers le niveau du test BCG X
+     (CodeSignal Data Engineer), par marches. Les trois files sont vérifiées par
+     tests/session.test.js : chaque exo hors examen y figure une seule fois. */
+  const SQL_ORDER = [
+    // Marche 1 : agrégation, filtre, GROUP BY, NULL
+    "p1m6", "bs03", "bs07",
+    // Marche 2 : CASE WHEN, jointures, sous-requêtes
+    "bs05", "bs04", "bs09", "bs08", "bs02", "bs01", "e08t3",
+    // Marche 3 : fonctions fenêtres (SUM OVER, RANK, gaps & islands)
+    "p1x6", "e09t3", "bs06", "bs10",
+    // Marche 4 : niveau examen (séries, LAG, cohortes, calendriers)
+    "e16t3", "e12t3", "e18t3", "e14t3", "e11t3", "e17t3", "e15t3", "e10t3", "e13t3", "h18t3",
+  ];
+  const SPARK_ORDER = [
+    // Marche 1 : bases DataFrame — select, filter, colonnes, expressions
+    "k02", "k03", "k04", "k05", "k06", "k07", "k08", "k09", "k10", "k11", "k12", "k13", "k14", "k15", "k16", "k17", "k18", "k19", "k20",
+    // Marche 2 : agrégations — groupBy, agg, compteurs conditionnels
+    "k21", "k22", "k23", "k24", "k25", "k26", "k27", "k28", "k29",
+    // Marche 3 : jointures
+    "k31", "k32", "k33", "k34", "k35", "k36", "k37", "k39", "k40",
+    // Marche 4 : fonctions fenêtres — row_number, lag, rank, cumul, dédoublonnage
+    "k41", "k42", "k43", "k44", "k45", "k46", "k47", "k48", "k49", "k50",
+    // Marche 5 : dates, timestamps, événements
+    "k51", "k52", "k53", "k54", "k55", "k56", "k57", "k58", "k59", "k60",
+    // Marche 6 : nettoyage, nulls, doublons, CDC, JSON
+    "k61", "k62", "k63", "k64", "k65", "k67", "k68", "k69",
+    // Marche 7 : ETL, qualité, production
+    "k71", "k77", "k78", "k79",
+    // Marche 8 : réflexes guidés (mini-exos puis exos chronométrés)
+    "p1m1", "p1m2", "p1m3", "p1m4", "p1m5", "p1m7",
+    "p1x1", "p1x2", "p1x3", "p1x4", "p1x5", "p1x7",
+    "p2x1", "p2x2", "p2x3", "p2x4", "p2x5", "p2x6",
+    // Marche 9 : tasks longues format examen (fichiers, JSON, nettoyage)
+    "e10t2", "e11t1", "e11t2", "e12t1", "e12t2", "e13t1", "e13t2", "e14t1", "e14t2", "e15t1", "e15t2", "e16t1", "e16t2", "e17t1", "e17t2", "e18t1", "e18t2",
+    "f16t1", "f16t2", "f17t1", "f17t2", "f18t1", "f18t2",
+    // Marche 10 : niveau test BCG
+    "g07",
+  ];
   const PY_ORDER = [
-    // Marche 1 : chaînes, dict, set, comparer au précédent, trier
-    "p1m8", "bp08", "d01", "bp02", "g01", "d02", "d12", "bp01", "d04", "d03", "p1x8", "bp07", "d11", "g03",
-    // Marche 2 : grilles, fenêtres, piles, recherche binaire
-    "bp03", "bp04", "bp05", "d05", "d06", "d07", "d08", "d09", "bp06", "bp10", "d10",
-    // Marche 3 : récursion, listes chaînées, arbres, tas, glouton
-    "d17", "d15", "d16", "d18", "d13", "d14", "d19", "d20", "d25",
-    // Marche 4 : graphes, programmation dynamique, trie
+    // Marche 1 : bases Python — chaînes, dict, set, tri
+    "p1m8", "bp08", "bp02", "g01", "d01", "d02", "g03", "bp07",
+    // Marche 2 : deux pointeurs, fenêtre glissante
+    "d03", "d04", "d05", "d06",
+    // Marche 3 : piles, recherche binaire, tri et intervalles
+    "d07", "d08", "bp01", "d09", "d10", "d11", "d12",
+    // Marche 4 : grilles et simulation
+    "bp03", "bp04", "bp05", "bp06", "bp10",
+    // Marche 5 : récursion et backtracking
+    "d17", "d13", "d14",
+    // Marche 6 : listes chaînées et arbres
+    "d15", "d16", "d18",
+    // Marche 7 : tas et glouton
+    "d19", "d20", "d25",
+    // Marche 8 : graphes, programmation dynamique, trie
     "d21", "d22", "d23", "d24", "d26",
-    // Marche 5 : niveau du test (API, ingestion, simulations longues)
-    "e10t4", "e12t4", "e13t4", "e14t4", "e15t4", "e11t4", "bp09", "e17t4", "e16t4", "e18t4", "e08t4", "e09t4", "h17t4", "h18t4",
+    // Marche 9 : niveau du test (API, ingestion, simulations longues)
+    "p1x8", "bp09", "e10t4", "e12t4", "e13t4", "e14t4", "e15t4", "e11t4", "e17t4", "e16t4", "e18t4", "e08t4", "e09t4", "h17t4", "h18t4",
   ];
 
   function finiteNumber(value) {
@@ -210,6 +254,8 @@
 
   return {
     LANGS,
+    SQL_ORDER,
+    SPARK_ORDER,
     PY_ORDER,
     DEFAULT_THRESHOLD,
     attemptPassed,

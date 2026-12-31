@@ -8,7 +8,8 @@ sur les entrées de chaque test. Le site compare ensuite la sortie à l'attendu.
 
 Sécurité : chaque appel /run doit porter le jeton GitHub du propriétaire du
 Codespace (en-tête X-Kata-Key, ou Authorization: Bearer). Le serveur vérifie le
-jeton auprès de l'API GitHub et compare le login à GITHUB_USER.
+jeton auprès de l'API GitHub et compare le login à GITHUB_USER (par défaut
+« gitabdelhub »). Aucun mode sans authentification n'existe.
 
 Économie d'heures : si le site ne donne plus signe de vie pendant 30 minutes,
 le serveur éteint lui-même le Codespace (gh codespace stop).
@@ -31,8 +32,8 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("KATA_PORT", "8765"))
-OWNER = (os.environ.get("GITHUB_USER") or "").lower()
-NO_AUTH = os.environ.get("KATA_NO_AUTH") == "1"
+# Propriétaire unique autorisé. Jamais vide : sans GITHUB_USER, seul « gitabdelhub » passe.
+OWNER = (os.environ.get("GITHUB_USER") or "gitabdelhub").strip().lower()
 ORIGINS = set(
     os.environ.get(
         "KATA_ORIGINS",
@@ -42,7 +43,11 @@ ORIGINS = set(
 
 STATE = {"ready": False, "error": None, "spark": None, "version": None, "started": time.time()}
 RUN_LOCK = threading.Lock()
-GOOD_TOKENS = set()
+# Jeton accepté : empreinte sha256 -> date de la dernière vérification auprès de GitHub.
+# Passé TOKEN_TTL_S, le jeton est revérifié (un jeton révoqué ne reste pas valide à vie).
+GOOD_TOKENS = {}
+TOKEN_TTL_S = int(os.environ.get("KATA_TOKEN_TTL_S", "900"))
+MAX_BODY = int(os.environ.get("KATA_MAX_BODY", "4000000"))
 IDLE_STOP_S = int(os.environ.get("KATA_IDLE_STOP_S", "1800"))
 LAST_SEEN = [time.time()]
 
@@ -201,15 +206,15 @@ def run_one(code, entry, params, inp, limit_s):
 
 # ---------- auth ----------
 def token_ok(key, header):
-    if NO_AUTH:
-        return True
     token = (key or "").strip()
     if not token and header and header.lower().startswith("bearer "):
         token = header.split(" ", 1)[1].strip()
     if not token:
         return False
     h = hashlib.sha256(token.encode()).hexdigest()
-    if h in GOOD_TOKENS:
+    now = time.time()
+    seen = GOOD_TOKENS.get(h)
+    if seen is not None and now - seen < TOKEN_TTL_S:
         return True
     try:
         req = urllib.request.Request(
@@ -218,11 +223,14 @@ def token_ok(key, header):
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             login = json.load(resp).get("login", "").lower()
-        if login and (not OWNER or login == OWNER):
-            GOOD_TOKENS.add(h)
+        if login and login == OWNER:
+            if len(GOOD_TOKENS) >= 32:
+                GOOD_TOKENS.clear()
+            GOOD_TOKENS[h] = now
             return True
     except Exception:
         return False
+    GOOD_TOKENS.pop(h, None)
     return False
 
 
@@ -273,8 +281,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(503, {"error": "Spark démarre encore, réessaie dans quelques secondes."})
         try:
             n = int(self.headers.get("Content-Length", "0"))
+            if n < 0 or n > MAX_BODY:
+                return self.reply(413, {"error": "Requête trop volumineuse."})
             req = json.loads(self.rfile.read(n) or b"{}")
             code, entry = req["code"], req.get("entry", "solve")
+            if not isinstance(code, str):
+                raise ValueError("code doit être une chaîne")
             params, tests = req.get("params", ["spark"]), req.get("tests", [])
             limit_s = min(float(req.get("limit_s", 30)), 120)
         except Exception as exc:
@@ -298,5 +310,5 @@ def watchdog():
 if __name__ == "__main__":
     threading.Thread(target=boot_spark, daemon=True).start()
     threading.Thread(target=watchdog, daemon=True).start()
-    print(f"kata-runner on :{PORT} (owner={OWNER or '?'}, no_auth={NO_AUTH})", flush=True)
+    print(f"kata-runner on :{PORT} (owner={OWNER}, auth=github-token)", flush=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

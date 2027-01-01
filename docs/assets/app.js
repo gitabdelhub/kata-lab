@@ -23,7 +23,7 @@
   const RULE_ACTIVE_MS_THRESHOLD = RULE_ACTIVE_MINUTES_THRESHOLD * 60 * 1000;
 
   /* ============================================================ stockage */
-  const LS = "kata.v1", LSA = "kata.attempt";
+  const LS = "kata.v1", LSA = "kata.attempt", LSD = "kata.deferredExams";
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
   const save = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   const P0 = () => ({ v: 1, done: {}, sessCount: 0, cur: null, cards: {}, tasks: {}, exams: {}, review: [], deferredTasks: {}, errors: {}, notes: {}, days: [], ump: false, dur: 70, live: [], v2: 1, solSeen: {}, day: null, dayN: 1, tnotes: {}, antiRules: { startedAt: null }, examQueue: [], examRecall: { week: null, active: null }, patterns: PT.createState() });
@@ -735,7 +735,8 @@
   function renderHome() {
     const d = ensureDay();
     const recall = nextExamRetry();
-    const recallRow = recall ? `<div class="dstep"><span class="ck">↻</span><div class="t"><b>Examen à refaire</b><small>Facultatif · disponible quand tu veux · ${esc(recall.title.replace("Practice Assessment · ", ""))} · réussi quand chaque task atteint ${RULE_EXAM_RECALL_SCORE_THRESHOLD}/100 dans une même tentative. Le suivant apparaît aussitôt.</small></div><a class="pill sm" href="#exam-review-${recall.id}">${attemptFor("exam", recall.id) ? "Reprendre" : "Refaire"}</a></div>` : "";
+    const recallDef = recall ? deferredFor("exam", recall.id) : null;
+    const recallRow = recall ? `<div class="dstep"><span class="ck">↻</span><div class="t"><b>Examen à refaire</b><small>Facultatif · disponible quand tu veux · ${esc(recall.title.replace("Practice Assessment · ", ""))} · réussi quand chaque task atteint ${RULE_EXAM_RECALL_SCORE_THRESHOLD}/100 dans une même tentative. Le suivant apparaît aussitôt.${recallDef ? " · En pause, " + fmtRemain(recallDef.clock.pausedLeft) + "." : ""}</small></div><a class="pill sm" href="#exam-review-${recall.id}">${attemptFor("exam", recall.id) || recallDef ? "Reprendre" : "Refaire"}</a></div>` : "";
     let card;
     if (d.end) {
       card = `<div class="day"><div class="dayhead"><div><span class="eyebrow">Séance ${d.n}</span><h2>Tu as fini tous les exos et tous les examens.</h2></div></div><p class="muted" style="margin:0">Pour rester prêt : refais un examen par semaine et les exos marqués « À refaire » dans Pratiquer.</p>${recallRow ? `<div class="dsteps">${recallRow}</div>` : ""}<div class="btnrow"><a class="pill sm" href="#examens">Examens</a><a class="pill sm ghost" href="#pratiquer">Pratiquer</a></div></div>`;
@@ -749,8 +750,8 @@
         if (st.kind !== "exam") exoN++;
         let lab, sub, href, btn;
         if (st.kind === "exam") {
-          const e = exam(st.id);
-          lab = "Examen"; sub = `${e.tasks.length} tasks · ${e.mini ? e.minutes : P.dur || 70} min · chrono strict`; href = "#exam-" + st.id; btn = attemptFor("exam", st.id) ? "Reprendre" : "Commencer l'examen";
+          const e = exam(st.id), def = deferredFor("exam", st.id);
+          lab = "Examen"; sub = `${e.tasks.length} tasks · ${e.mini ? e.minutes : P.dur || 70} min · chrono strict${def ? " · en pause, " + fmtRemain(def.clock.pausedLeft) + " (chrono suspendu)" : ""}`; href = "#exam-" + st.id; btn = attemptFor("exam", st.id) || def ? "Reprendre" : "Commencer l'examen";
         } else {
           lab = "Exo " + exoN;
           sub = skipped ? "Mis de côté · garde sa place, revient à la séance suivante" : st.kind === "redo" ? "Révision · à refaire sans corrigé" : "";
@@ -957,7 +958,7 @@
   function wipeExam(eid) {
     const e = exam(eid); if (!e) return;
     if (!confirm("Effacer « " + e.title.replace("Practice Assessment · ", "") + " » ? Ses notes, ta tentative en cours et ses tasks à refaire seront effacées. Tout le reste est gardé.")) return;
-    delete P.exams[eid]; delete P.notes[eid]; wipeTasks(e.tasks); wipeAttempt("exam:" + eid); ensureExamQueue(); persist(); route();
+    delete P.exams[eid]; delete P.notes[eid]; wipeTasks(e.tasks); wipeAttempt("exam:" + eid); clearDeferred("exam", eid); ensureExamQueue(); persist(); route();
   }
   function wipeExo(tid) {
     if (!confirm("Effacer « " + (TITLE[tid] || tid) + " » ? Ses notes, ta tentative en cours et sa place dans les exos à refaire seront effacées. Tout le reste est gardé.")) return;
@@ -989,14 +990,15 @@
     const rows = list.filter((e) => (examTab === "done") === doneIds.includes(e)).map((e, i) => {
       const h = (P.exams[e.id] || {}).hist || [];
       const last = h[h.length - 1];
+      const def = deferredFor("exam", e.id), active = attemptFor("exam", e.id);
       const langs = e.tasks.map((t) => SHORT[CAT.tasks[t].lang]).join(" · ");
       const n = e.mini ? "mini" : "#" + pad(CAT.exams.filter((x) => !x.mini).indexOf(e) + 1);
       return `<div class="row"><span class="n">${n}</span><div class="t"><b>${esc(e.title.replace("Practice Assessment · ", ""))}</b><span>${langs} · ${e.minutes} min</span></div>
-        ${last ? `<span class="chip">${last.scores.join(" · ")}</span>` : '<span class="score muted">Pas encore fait</span>'}
-        <div class="btnrow">${last ? `<a class="pill sm ghost" href="#analyse-${e.id}">Analyse</a>` : ""}<a class="pill sm ${last ? "ghost" : ""}" href="#exam-${e.id}">${attemptFor("exam", e.id) ? "Reprendre" : last ? "Recommencer" : "Start"}</a>${last || attemptFor("exam", e.id) ? `<button class="pill sm ghost" data-wipe-exam="${e.id}">Effacer</button>` : ""}</div></div>`;
+        ${def ? `<span class="chip">En pause · ${fmtRemain(def.clock.pausedLeft)}</span>` : last ? `<span class="chip">${last.scores.join(" · ")}</span>` : '<span class="score muted">Pas encore fait</span>'}
+        <div class="btnrow">${last ? `<a class="pill sm ghost" href="#analyse-${e.id}">Analyse</a>` : ""}<a class="pill sm ${last ? "ghost" : ""}" href="#exam-${e.id}">${active || def ? "Reprendre" : last ? "Recommencer" : "Start"}</a>${last || active || def ? `<button class="pill sm ghost" data-wipe-exam="${e.id}">Effacer</button>` : ""}</div></div>`;
     }).join("") || `<p class="empty">${examTab === "done" ? "Aucun examen terminé pour l'instant." : "Tu as fait tous les examens disponibles. Refais-les dans l'onglet Terminés."}</p>`;
     view().innerHTML = `<section class="ws on">${band("Examens", tabs, bib("examens"))}<div class="wrap"><div class="sect">
-      <p class="sub">Format du vrai test : 4 tasks, 70 minutes, chaque task notée sur 100. Les 4 premiers sont progressifs. Ensuite, comme le jour J, l'ordre des langages et la difficulté changent d'un examen à l'autre : SQL peut ouvrir l'examen, et les 4 tasks peuvent être coriaces. Prépare-toi à tout. « Effacer » remet un seul examen à zéro, sans toucher au reste.</p>
+      <p class="sub">Format du vrai test : 4 tasks, 70 minutes, chaque task notée sur 100. Les 4 premiers sont progressifs. Ensuite, comme le jour J, l'ordre des langages et la difficulté changent d'un examen à l'autre : SQL peut ouvrir l'examen, et les 4 tasks peuvent être coriaces. Prépare-toi à tout. Un examen peut être remis à plus tard : ton code et ton temps restant sont gardés, le chrono est suspendu, puis tu reprends au même endroit. « Effacer » remet un seul examen à zéro, sans toucher au reste.</p>
       <div class="list">${rows}</div></div></div></section>`;
     $$(".ptabs button").forEach((b) => (b.onclick = () => { examTab = b.dataset.t; renderExams(); }));
     $$("[data-wipe-exam]").forEach((b) => (b.onclick = () => wipeExam(b.dataset.wipeExam)));
@@ -1174,10 +1176,27 @@
   let cm = null, cmSilent = false;
   const W = { on: false };
   function attemptFor(mode, id) { const a = load(LSA, null); return a && a.key === mode + ":" + id && !a.finished ? a : null; }
+  /* Examens remis à plus tard : stockage séparé (kata.deferredExams), sans toucher à kata.v1. */
+  function readDeferred() {
+    const raw = load(LSD, null);
+    return raw && typeof raw === "object" && raw.items && typeof raw.items === "object" ? raw.items : {};
+  }
+  function writeDeferred(items) { save(LSD, { v: 1, items }); }
+  function deferredFor(mode, id) {
+    if (mode !== "exam" || !id) return null;
+    const rec = readDeferred()["exam:" + id];
+    return rec && rec.key === "exam:" + id && rec.clock ? rec : null;
+  }
+  function putDeferred(rec) { const items = readDeferred(); items[rec.key] = rec; writeDeferred(items); }
+  function clearDeferred(mode, id) {
+    const k = mode + ":" + id, items = readDeferred();
+    if (Object.prototype.hasOwnProperty.call(items, k)) { delete items[k]; writeDeferred(items); }
+  }
+  function fmtRemain(ms) { const n = Math.max(1, Math.ceil((Number.isFinite(ms) ? ms : 0) / 60000)); return n + " min restante" + (n > 1 ? "s" : ""); }
   function saveAttempt() {
     if (!W.on) return;
     if (RULE_PROOF_OF_EFFORT_ENABLED && W.mode === "exo") proofAccumulate();
-    save(LSA, { key: W.key, mode: W.mode, id: W.id, drafts: W.drafts, results: W.results, clock: W.clock, recorded: W.recorded, lastSub: W.lastSub, ruleProof: W.ruleProof || null, reviewExam: !!W.reviewExam, at: Date.now() });
+    save(LSA, { key: W.key, mode: W.mode, id: W.id, drafts: W.drafts, results: W.results, clock: W.clock, recorded: W.recorded, lastSub: W.lastSub, ruleProof: W.ruleProof || null, reviewExam: !!W.reviewExam, cur: W.cur, hints: W.hints, at: Date.now() });
   }
   let saveT = null;
   const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(saveAttempt, 400); };
@@ -1327,7 +1346,10 @@
       ids = [id]; title = "Exo · " + CAT.tasks[id].name; minutes = CAT.tasks[id].minutes;
     }
     const tasks = await Promise.all(ids.map(getTask));
-    const prev = force ? null : attemptFor(mode, id);
+    const activePrev = force ? null : attemptFor(mode, id);
+    const laterPrev = mode === "exam" && !force ? deferredFor(mode, id) : null;
+    const prev = activePrev || laterPrev;
+    if (mode === "exam" && (force || activePrev || laterPrev)) clearDeferred(mode, id);
     reviewExam = mode === "exam" && (!!reviewExam || !!(prev && prev.reviewExam));
     if (force) {
       const old = load(LSA, null);
@@ -1341,23 +1363,21 @@
     if (!proofIsValidState(ruleProof)) ruleProof = proofState(starters);
     if (prev) ruleProof.activeSince = null;
     if (ruleProof.initialDrafts.length !== starters.length) ruleProof.initialDrafts = starters;
+    const startCur = prev && Number.isInteger(prev.cur) && prev.cur >= 0 && prev.cur < tasks.length ? prev.cur : 0;
     Object.assign(W, {
-      on: true, key, mode, id, tasks, title, cur: 0, side: "desc", open: {}, showDiff: false, busy: false, recorded: false,
-      drafts: keepDrafts && keepDrafts.key === key ? keepDrafts.drafts : prev ? prev.drafts : starters,
-      results: prev ? prev.results : {},
-      clock: prev ? prev.clock : { endsAt: null, pausedLeft: null, mode: mode === "exam" ? "strict" : "train", baseMin: minutes, dur: minutes * 60000 },
-      hints: {}, fr: false, maxHints: null, ruleProof, reviewExam,
+      on: true, key, mode, id, tasks, title, cur: startCur, side: "desc", open: {}, showDiff: false, busy: false, recorded: false,
+      drafts: keepDrafts && keepDrafts.key === key ? keepDrafts.drafts : prev && Array.isArray(prev.drafts) && prev.drafts.length === tasks.length ? prev.drafts : starters,
+      results: prev && prev.results ? prev.results : {},
+      clock: prev && prev.clock ? prev.clock : { endsAt: null, pausedLeft: null, mode: mode === "exam" ? "strict" : "train", baseMin: minutes, dur: minutes * 60000 },
+      hints: prev && prev.hints && typeof prev.hints === "object" ? prev.hints : {}, fr: false, maxHints: null, ruleProof, reviewExam,
       recognition: mode === "exo" && PT.isRecognitionMode(P, CAT, id, Date.now()),
       solViewed: false,
     });
     if (RULE_STRICT_EXAM_LOCK_ENABLED && W.mode === "exam"
       && W.clock && typeof W.clock === "object"
       && Number.isFinite(W.clock.dur) && W.clock.dur >= 0) {
+      W.clock = KS.resumeExamClock(W.clock, Date.now());
       W.clock.mode = "strict";
-      if (W.clock.pausedLeft != null && Number.isFinite(W.clock.pausedLeft)) {
-        W.clock.endsAt = Date.now() + Math.max(0, W.clock.pausedLeft);
-        W.clock.pausedLeft = null;
-      }
     }
     if (mode === "exo" && P.cur) {
       const cs = findSession(P.cur.id), st = cs && cs.steps[P.cur.step];
@@ -1375,8 +1395,10 @@
     $("#restartKeep").hidden = mode !== "exo";
     $("#stopExo").hidden = mode !== "exo";
     $("#pauseBtn").hidden = mode !== "exo";
+    $("#deferExam").hidden = mode !== "exam";
+    $("#deferExamMore").hidden = mode !== "exam";
     $("#restart").textContent = mode === "exo" ? "Recommencer à zéro" : "Recommencer";
-    showTask(0);
+    showTask(W.cur);
     renderClock();
     if (!RULE_STREAK_SUBMISSION_ENABLED) markDay();
     await prepare(!!(prev && (prev.clock.endsAt || prev.clock.pausedLeft != null)));
@@ -1477,7 +1499,7 @@
       p.innerHTML = `<h2>${W.mode === "exam" ? "Task " + (W.cur + 1) + " · " : ""}${esc(t.name)}</h2>
         <p>Cette task est notée sur 100. Ta note dépend uniquement des tests réussis : ${t.visible.length} tests visibles avec RUN TESTS, et ${t.hidden_n} tests cachés qui comptent seulement au SUBMIT (${total} tests au total).</p>
         <p>Tu peux soumettre plusieurs fois : ta note est celle de ta dernière soumission.</p>${strat}
-        <h4>Ton chrono</h4><p>Il suit l'heure réelle : il ne ralentit pas si tu changes d'onglet, et il continue si tu fermes la page. ${W.clock.mode === "strict" ? "Mode strict : pas de pause, comme le vrai test." : "Mode entraînement : pause et temps en plus permis (SETTINGS)."} À 0, l'examen se termine et tes dernières soumissions sont notées.</p>
+        <h4>Ton chrono</h4><p>Il suit l'heure réelle : il ne ralentit pas si tu changes d'onglet, et il continue si tu fermes la page. ${W.clock.mode === "strict" ? "Mode strict : pas de pause, comme le vrai test." : "Mode entraînement : pause et temps en plus permis (SETTINGS)."} À 0, l'examen se termine et tes dernières soumissions sont notées.${W.mode === "exam" ? " Besoin de t'absenter ? « Remettre à plus tard » suspend le chrono et garde ton code et tes soumissions : tu reprends au même endroit, avec le même temps restant." : ""}</p>
         <h4>Raccourci</h4><p><code>Ctrl + Entrée</code> lance RUN TESTS.</p>`;
     } else {
       const c = W.clock;
@@ -1651,6 +1673,30 @@
   function setMode(m) { const c = W.clock; if (strictExamLockActive()) { c.mode = "strict"; c.pausedLeft = null; renderClock(); saveAttempt(); return; } c.mode = m; if (m === "strict" && c.pausedLeft != null) { c.endsAt = Date.now() + c.pausedLeft; c.pausedLeft = null; } renderClock(); saveAttempt(); }
   function togglePause() { const c = W.clock; if (strictExamLockActive()) return; if (c.mode !== "train" || !c.endsAt) return; if (c.pausedLeft == null) { c.pausedLeft = c.endsAt - Date.now(); proofPause(); } else { c.endsAt = Date.now() + c.pausedLeft; c.pausedLeft = null; proofStart(); } renderClock(); saveAttempt(); }
 
+  /* Remettre l'examen à plus tard : chrono suspendu, code/soumissions/task en cours gardés,
+     aucune note ni historique enregistré. On reprend via « Reprendre » (même task, même temps). */
+  function deferExam() {
+    if (!W.on || W.mode !== "exam" || W.recorded) return;
+    const c = W.clock;
+    if (!c || (!c.endsAt && c.pausedLeft == null)) return;
+    if (left() <= 0 && c.pausedLeft == null) { finishScreen(true); return; }
+    if (!confirm("Remettre cet examen à plus tard ? Le chrono est suspendu, ton code et tes soumissions sont gardés. Tu pourras reprendre exactement où tu en es.")) return;
+    const rec = KS.deferExamState({
+      key: W.key, mode: W.mode, id: W.id, drafts: W.drafts, results: W.results, lastSub: W.lastSub,
+      clock: W.clock, recorded: W.recorded, ruleProof: W.ruleProof, reviewExam: W.reviewExam,
+      cur: W.cur, hints: W.hints,
+    }, Date.now());
+    if (!rec) return;
+    clearTimeout(saveT);
+    putDeferred(rec);
+    save(LSA, null);
+    const dest = inDay("exam", W.id) ? "accueil" : "examens";
+    stopClock(); clearInterval(pingT);
+    W.on = false;
+    $("#modal").hidden = true; $("#morebox").hidden = true; $("#ov").hidden = true;
+    goHash(dest);
+  }
+
   /* ---- préparation de l'environnement ---- */
   let pingT = null;
   async function prepare(resume) {
@@ -1744,6 +1790,7 @@
       }
     }
     save(LSA, null);
+    if (W.mode === "exam") clearDeferred("exam", W.id);
     const hash = (W.mode === "exam" ? "exam-" : "exo-") + W.id;
     const insess = P.cur && (inSessionStep(hash) || isMiniOfStep(W.id));
     const over = isOver(), took = W.mode === "exo" && W.clock.endsAt ? elapsed() : null;
@@ -1824,6 +1871,8 @@
     $("#finish").onclick = () => { $("#morebox").hidden = true; finishScreen(false); };
     $("#stopExo").onclick = () => finishScreen(true);
     $("#pauseBtn").onclick = () => { if (W.clock.mode !== "train") setMode("train"); togglePause(); };
+    $("#deferExam").onclick = () => { $("#morebox").hidden = true; deferExam(); };
+    $("#deferExamMore").onclick = () => { $("#morebox").hidden = true; deferExam(); };
     $("#showSol").onclick = () => { $("#morebox").hidden = true; showSolution(); };
     $("#leave").onclick = () => {
       saveAttempt();

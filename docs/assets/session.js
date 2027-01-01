@@ -228,6 +228,60 @@
   /* Ancienne séance (3 exos + une fiche ou une révision à part) -> nouvelle séance.
      La fiche disparaît ; une révision est intégrée à la place de l'exo de son langage.
      Si aucun langage ne correspond, elle reste dans P.review et reviendra plus tard. */
+  /* Remettre un examen à plus tard : le temps restant est figé (pausedLeft),
+     l'échéance absolue (endsAt) disparaît, donc le temps d'absence ne compte pas. */
+  function freezeExamClock(clock, now) {
+    if (!clock || typeof clock !== "object") return null;
+    const at = finiteNumber(now) ? now : Date.now();
+    const dur = finiteNumber(clock.dur) ? Math.max(0, clock.dur) : 0;
+    let rem;
+    if (finiteNumber(clock.pausedLeft)) rem = Math.max(0, clock.pausedLeft);
+    else if (finiteNumber(clock.endsAt)) rem = Math.max(0, clock.endsAt - at);
+    else rem = dur;
+    return Object.assign({}, clock, { endsAt: null, pausedLeft: rem });
+  }
+
+  /* Reprise : le chrono redémarre exactement avec le temps restant figé. */
+  function resumeExamClock(clock, now) {
+    if (!clock || typeof clock !== "object") return null;
+    const at = finiteNumber(now) ? now : Date.now();
+    const dur = finiteNumber(clock.dur) ? Math.max(0, clock.dur) : 0;
+    const out = Object.assign({}, clock);
+    if (finiteNumber(out.pausedLeft)) {
+      out.endsAt = at + Math.max(0, out.pausedLeft);
+      out.pausedLeft = null;
+    } else if (!finiteNumber(out.endsAt)) {
+      out.endsAt = at + dur;
+      out.pausedLeft = null;
+    }
+    return out;
+  }
+
+  /* Instantané sérialisable d'un examen mis de côté : code, résultats, task
+     en cours et chrono figé. Aucun historique d'examen n'est modifié. */
+  function deferExamState(state, now) {
+    if (!state || typeof state !== "object" || state.mode !== "exam" || !state.key) return null;
+    const clock = freezeExamClock(state.clock, now);
+    if (!clock) return null;
+    const at = finiteNumber(now) ? now : Date.now();
+    return {
+      v: 1,
+      key: state.key,
+      mode: "exam",
+      id: state.id,
+      drafts: Array.isArray(state.drafts) ? state.drafts.slice() : [],
+      results: state.results && typeof state.results === "object" ? Object.assign({}, state.results) : {},
+      lastSub: state.lastSub && typeof state.lastSub === "object" ? Object.assign({}, state.lastSub) : {},
+      clock,
+      recorded: !!state.recorded,
+      ruleProof: state.ruleProof || null,
+      reviewExam: !!state.reviewExam,
+      cur: Number.isInteger(state.cur) && state.cur >= 0 ? state.cur : 0,
+      hints: state.hints && typeof state.hints === "object" ? Object.assign({}, state.hints) : {},
+      at,
+    };
+  }
+
   function migrateDay(day, tasks) {
     if (!day || typeof day !== "object") return day;
     if (day.v === 3) return day;
@@ -266,5 +320,8 @@
     nextRetryExam,
     planDay,
     migrateDay,
+    freezeExamClock,
+    resumeExamClock,
+    deferExamState,
   };
 });

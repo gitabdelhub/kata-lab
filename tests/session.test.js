@@ -263,4 +263,57 @@ test("l'ordre Python suit les prérequis (pile après d07/d08, tri avant d12, gr
   assert.ok(at("d06") < at("bp03"));
 });
 
+test("remettre un examen à plus tard fige le temps restant et garde code, task et résultats", () => {
+  const state = {
+    key: "exam:e01", mode: "exam", id: "e01",
+    drafts: ["code task 1", ""],
+    results: { 0: { sub: true, score: 100 } },
+    lastSub: { 0: 100 },
+    clock: { endsAt: 1_000_000 + 42 * 60000, pausedLeft: null, mode: "strict", baseMin: 70, dur: 70 * 60000 },
+    cur: 1,
+    hints: { 0: [0] },
+    recorded: false,
+    ruleProof: null,
+    reviewExam: false,
+  };
+  const rec = KS.deferExamState(state, 1_000_000);
+  assert.ok(rec);
+  assert.strictEqual(rec.clock.pausedLeft, 42 * 60000);
+  assert.strictEqual(rec.clock.endsAt, null);
+  assert.strictEqual(rec.clock.mode, "strict");
+  assert.deepStrictEqual(rec.drafts, ["code task 1", ""]);
+  assert.deepStrictEqual(rec.lastSub, { 0: 100 });
+  assert.strictEqual(rec.cur, 1);
+  assert.deepStrictEqual(rec.hints, { 0: [0] });
+  assert.strictEqual(rec.key, "exam:e01");
+  assert.ok(!("history" in rec) && !("scores" in rec));
+  assert.notStrictEqual(rec.drafts, state.drafts);
+});
+
+test("reprendre un examen relance le chrono avec exactement le temps restant", () => {
+  const frozen = { endsAt: null, pausedLeft: 17 * 60000, mode: "strict", baseMin: 70, dur: 70 * 60000 };
+  const away = 5 * 3600000; // 5 heures d'absence : ne comptent pas
+  const resumed = KS.resumeExamClock(frozen, 2_000_000 + away);
+  assert.strictEqual(resumed.pausedLeft, null);
+  assert.strictEqual(resumed.endsAt, 2_000_000 + away + 17 * 60000);
+  assert.strictEqual(resumed.mode, "strict");
+  const at = 2_000_000 + away;
+  assert.strictEqual(resumed.endsAt - at, 17 * 60000);
+});
+
+test("remettre à plus tard deux fois de suite ne fait pas perdre de temps", () => {
+  const c1 = KS.freezeExamClock({ endsAt: 1000 + 30 * 60000, pausedLeft: null, mode: "strict", dur: 60 * 60000 }, 1000);
+  const c2 = KS.freezeExamClock(c1, 1000 + 10 * 60000);
+  assert.strictEqual(c2.pausedLeft, 30 * 60000);
+  const resumed = KS.resumeExamClock(c2, 5_000_000);
+  assert.strictEqual(resumed.endsAt - 5_000_000, 30 * 60000);
+});
+
+test("un examen mis de côté sans historique n'entre pas dans la file des examens à refaire", () => {
+  const history = {};
+  const queue = KS.buildExamQueue(exams(), (id) => history[id], [], 80);
+  assert.deepStrictEqual(queue, []);
+  assert.strictEqual(KS.examStatus(undefined, 2, 80).attempted, false);
+});
+
 if (!process.exitCode) console.log("\n" + passed + " tests réussis.");
